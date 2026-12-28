@@ -1,4 +1,4 @@
-# 每次 PR 都自動編譯兩份韌體並跑全部測試。
+# 每次 PR 都自動編譯四份韌體並跑全部測試。
 name: CI
 
 on:
@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        project: [flight, ground]
+        project: [flight, ground, control, camera]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -28,6 +28,14 @@ jobs:
           key: pio-${{ runner.os }}-${{ hashFiles('firmware/*/platformio.ini') }}
       - run: pip install platformio==6.2.0
       - run: pio run -d firmware/${{ matrix.project }}
+      # 預設不開 WiFi；用範例設定再編一次，確認開啟 WiFi 的程式也沒有壞。
+      - name: Build with example WiFi settings
+        if: matrix.project == 'control' || matrix.project == 'camera'
+        run: |
+          for f in firmware/${{ matrix.project }}/include/*_wifi.example.h; do
+            cp "$f" "${f%.example.h}.h"
+          done
+          pio run -d firmware/${{ matrix.project }}
 
   tests:
     runs-on: ubuntu-latest
