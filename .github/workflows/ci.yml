@@ -1,0 +1,50 @@
+# 每次 PR 都自動編譯兩份韌體並跑全部測試。
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  firmware:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [flight, ground]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.platformio
+          key: pio-${{ runner.os }}-${{ hashFiles('firmware/*/platformio.ini') }}
+      - run: pip install platformio==6.2.0
+      - run: pio run -d firmware/${{ matrix.project }}
+
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install platformio==6.2.0 -r ground-software/requirements-dev.txt
+      - name: Simulation tests
+        run: python -m pytest
+        working-directory: simulation
+      - name: Ground software tests
+        run: python -m pytest
+        working-directory: ground-software
+      # 重新產生資料再測，確認狀態機和目前的模擬程式相符。
+      - run: python simulation/flight_sim.py
+      - name: Firmware unit tests
+        run: pio test -d firmware/tests
