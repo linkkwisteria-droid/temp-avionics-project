@@ -27,3 +27,9 @@ Thumbs.db
 # Claude Code 個人設定
 .claude/settings.local.json
 CLAUDE.local.md
+
+# KiCad 個人設定與備份
+*.kicad_prl
+*-backups/
+*.lck
+fp-info-cache

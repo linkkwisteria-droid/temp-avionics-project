@@ -65,9 +65,34 @@
 | 電池電壓 | 未列 | 1 |
 | **合計** | **15** | **13，可用只有 8** |
 
-還差 5 支。方案（內建快閃、減少通道、I2C 擴充、換板）的比較列在 [first-issues.md](first-issues.md) 的 I-01。**結論出來前，不分配點火腳位，也不畫主板。**
+還差 5 支。方案（內建快閃、減少通道、I2C 擴充、換板）的比較列在 [first-issues.md](first-issues.md) 的 I-01。**結論出來前，不分配點火腳位，也不畫主板。** 下一節的麵包板分配不含點火，因此不受影響。
 
-### 1.5 來源（2026-12-28 查閱）
+### 1.5 P1a 麵包板腳位分配（暫定）
+
+只用於麵包板，對應 [接線圖](../hardware/p1a-breadboard/exports/p1a-breadboard.pdf)。韌體目前還沒有使用這些腳位。
+
+| 腳位 | 訊號 | 接到 |
+|---|---|---|
+| D0 | VBAT_SENSE | 220 kΩ + 220 kΩ 分壓，讀值乘 2 才是電池電壓 |
+| D1 | BUZZER | 經 NPN 電晶體驅動蜂鳴器，高電位發聲 |
+| D2 | 留空 | 開機設定腳位 |
+| D3 | LED | 高電位亮 |
+| D4、D5 | SDA、SCL | IMU `0x6A`、氣壓計 `0x77` |
+| D6 | GPS_RX | GPS 的 RXD |
+| D7 | GPS_TX | GPS 的 TXD，預設 9600 baud |
+| D8–D10 | 不外接 | LoRa 的 SPI |
+
+暫定零件與原廠規格：
+
+| 零件 | 供電範圍 | 依據 |
+|---|---|---|
+| LSM6DSO32 | 1.71–3.6 V | [ST 規格書](https://www.st.com/resource/en/datasheet/lsm6dso32.pdf) |
+| BMP390 | 1.65–3.6 V，量測 300–1250 hPa | [Bosch 規格書](https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bmp390-ds002.pdf) |
+| MAX-M10S | 1.76–3.6 V | [u-blox 規格書](https://content.u-blox.com/sites/default/files/MAX-M10S_DataSheet_UBX-20035208.pdf) |
+
+以上是晶片規格。買回來的模組若自帶穩壓或電位轉換，要再看模組說明。
+
+### 1.6 來源（2026-12-28 查閱）
 
 1. [XIAO ESP32S3 說明頁](https://wiki.seeedstudio.com/xiao_esp32s3_getting_started/)：D0–D10 對應、開機設定腳位、電池量測限制
 2. [XIAO ESP32S3 v1.4 原理圖](https://files.seeedstudio.com/wiki/SeeedStudio-XIAO-ESP32S3/new-res/202003751_XIAO%20ESP32S3_v1.4_SCH_260226.pdf.pdf)
@@ -75,13 +100,15 @@
 4. [Wio-SX1262 模組規格書](https://files.seeedstudio.com/products/SenseCAP/Wio_SX1262/Wio-SX1262_Module_Datasheet.pdf)：DIO2 切換收發、DIO3 供電 TCXO（1.7–3.3 V）
 5. [Meshtastic 設定檔](https://github.com/meshtastic/firmware/blob/master/variants/esp32s3/seeed_xiao_s3/variant.h)：第三方，只用來交叉比對
 
-### 1.6 待驗證清單
+### 1.7 待驗證清單
 
 | 項目 | 目前採用 | 為什麼還不確定 |
 |---|---|---|
 | TCXO 電壓 | 1.8 V | 規格書只給範圍，數值來自 Meshtastic |
 | RF_SW 的控制方式 | 接收時高電位 | 規格書沒有說明，做法來自 Meshtastic |
 | 開機瞬間各腳位的電位 | 未量測 | 決定點火腳位前必須用示波器或邏輯分析儀量 |
+| IMU 位址 `0x6A` | DO 空接 | 取決於模組上的電阻，用 I2C 掃描確認 |
+| 蜂鳴器電流 | 假設小於 30 mA | 型號未定，買到後量測 |
 | 套件是 v1.4 還是其他版本 | 假設相同 | 收到實物後核對 |
 
 ## 2. LoRa 設定（暫定）
