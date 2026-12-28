@@ -84,6 +84,44 @@ def xiao():
     )
 
 
+def devkit():
+    """ESP32-S3-DevKitC-1U 插在兩排排母上。板長是估計值。"""
+    left = [(0, -i * G) for i in range(22)]
+    right = [(9 * G, -i * G) for i in range(22)]
+    z = 8.5 + 2.5  # 排母加上排針塑膠座
+    y1, y0 = 8.0, -56.0
+    sockets = box(-1.27, -21 * G - 1.27, 0, 1.27, 1.27, 8.5).union(box(9 * G - 1.27, -21 * G - 1.27, 0, 9 * G + 1.27, 1.27, 8.5))
+    save(
+        "DevKitC_1U",
+        (sockets, "black"),
+        (pins(left + right, z + 1.6, -3.0), "gold"),
+        (box(-1.27, y0, z, 9 * G + 1.27, y1, z + 1.6), "pcb_black"),
+        (box(2.4, -11.2, z + 1.6, 20.4, 8.0, z + 4.8), "silver"),
+        (box(1.6, y0 - 1, z + 1.6, 10.6, y0 + 6.3, z + 4.8).union(box(12.2, y0 - 1, z + 1.6, 21.2, y0 + 6.3, z + 4.8)), "silver"),
+    )
+
+
+def sense():
+    """XIAO ESP32S3 Sense：上層是相機與 microSD 板，高度是估計值。"""
+    left = [(0, -i * G) for i in range(7)]
+    right = [(6 * G, -i * G) for i in range(7)]
+    z1 = SPACER + 1.2
+    z2 = z1 + 3.9
+    cx, cy = 7.62, -7.65
+    save(
+        "XIAO_Sense",
+        (box(-1.2, -16.44, 0, 1.2, 1.2, SPACER).union(box(14.04, -16.44, 0, 16.44, 1.2, SPACER)), "black"),
+        (pins(left + right, z1 + 0.8), "gold"),
+        (box(cx - 8.9, cy - 10.57, SPACER, cx + 8.9, cy + 10.57, z1), "pcb_black"),
+        (box(cx - 4.5, cy + 4.6, z1, cx + 4.5, cy + 11.9, z1 + 3.2), "silver"),
+        (box(cx - 1.6, cy - 10.3, z1, cx + 5.9, cy - 7.4, z2), "white"),
+        (box(cx - 8.9, cy - 10.57, z2, cx + 8.9, cy + 4.0, z2 + 1.2), "pcb_black"),
+        (box(cx - 4.3, cy - 8.0, z2 + 1.2, cx + 4.3, cy + 0.6, z2 + 5.2), "black"),
+        (cyl(cx, cy - 3.7, 3.4, z2 + 5.2, z2 + 6.6), "silver"),
+        (pins([(2 * G, -2 * G), (2 * G, -3 * G)], SPACER, -2.0), "red"),
+    )
+
+
 def gps():
     gx, z = 5.08 - 12.6, 5.0
     x1, y0, y1 = gx + 25.2, 4.1, 43.0
@@ -129,6 +167,15 @@ def main():
         [(-1.2, 2.6), (13.9, 2.6)], 1.0,
         lambda t: [(box(-0.8, 4.2, t, 13.5, 16.7, t + 1.9), "silver"), (box(0.8, 10, t + 0.5, 11.8, 19.5, t + 1.3), "black")],
     )
+    for n in (3, 4):
+        save(f"Header_1x{n:02d}", (strip(n), "black"), (pins(row(n), 8.5), "gold"))
+    devkit()
+    sense()
+    save("CP_D10_P5.08", (pins([(0, 0), (2 * G, 0)], 0.1), "silver"), (cyl(G, 0, 5, 0, 12.5), "black"))
+    diode = cq.Workplane("YZ").circle(1.35).extrude(5.2).translate((1.21, 0, 1.4))
+    band = cq.Workplane("YZ").circle(1.37).extrude(0.8).translate((1.9, 0, 1.4))
+    save("D_DO-41_P7.62", (pins([(0, 0), (3 * G, 0)], 1.4).union(box(0, -0.3, 1.1, 3 * G, 0.3, 1.7)), "silver"),
+         (diode, "black"), (band, "silver"))
     colors = ["red", "black", "yellow", "green", "blue", "white"]  # 板間線，腳 1 到 6
     save("Wires_1x06", *[(cyl(i * G, 0, 0.6, 0.0, 4.0).union(cyl(i * G, 0, 0.3, -2.5, 0.1)), c) for i, c in enumerate(colors)])
     shell = box(-2.45, -2.4, 0, 4.99, 3.35, 7).cut(box(-1.65, -1.6, 1.5, 4.19, 2.5, 8))

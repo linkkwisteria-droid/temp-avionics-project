@@ -1,0 +1,7 @@
+board,side,net,holes
+p1b-camera,back (B.Cu),VBAT_SENSE,E1(U1.D0) - G10(R1.2) - J11(C1.1) - D12(R2.1)
+p1b-camera,back (B.Cu),GND,K2(U1.GND) - G3(U1.BAT-) - L11(C1.2) - G12(R2.2) - C18(J1.2) - L18(D1.1)
+p1b-camera,back (B.Cu),Net-(D1-A),L14(R5.2) - M18(D1.2)
+p1b-camera,back (B.Cu),VBAT_IN,B18(J1.1) - G18(SW1.1)
+p1b-camera,front (F.Cu),VBAT_SW,G4(U1.BAT+) - D10(R1.1) - H18(SW1.2)
+p1b-camera,front (F.Cu),LED,E2(U1.D1) - I14(R5.1)
