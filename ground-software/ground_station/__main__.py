@@ -1,4 +1,4 @@
-"""執行：python -m ground_station --replay 檔案  或  --port COM5"""
+"""執行：python -m ground_station --replay 檔案  或  --port COM5，加上 --web 開啟網頁介面"""
 
 from __future__ import annotations
 
@@ -57,6 +57,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--baud", type=int, default=115200)
     parser.add_argument("--speed", type=float, default=1.0, help="重播倍速，0 表示不等待")
     parser.add_argument("--out", type=Path, default=Path("logs"), help="存檔資料夾")
+    parser.add_argument("--web", action="store_true", help="開啟網頁介面")
+    parser.add_argument("--no-browser", action="store_true", help="不自動開啟瀏覽器")
+    parser.add_argument("--http-port", type=int, default=8151, help="網頁介面的連接埠")
+    parser.add_argument("--settings", type=Path, default=Path("settings.json"), help="設定檔")
     args = parser.parse_args(argv)
 
     if args.replay and not args.replay.is_file():
@@ -66,6 +70,11 @@ def main(argv: list[str] | None = None) -> int:
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(errors="replace")
+
+    if args.web:
+        from .web import serve
+
+        return serve(args)
 
     lines = replay_lines(args.replay, args.speed) if args.replay else serial_lines(args.port, args.baud)
     with Recorder(args.out) as recorder:

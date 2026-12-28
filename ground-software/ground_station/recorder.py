@@ -20,6 +20,8 @@ class Recorder:
         self.raw_path = folder / f"{name}.txt"
         self.csv_path = folder / f"{name}.csv"
         # "x" 模式：檔案已存在就報錯，絕不覆蓋以前的飛行資料。
+        self.video_path = folder / f"{name}.mjpeg"
+        self._video = None  # 真的收到影像才建立檔案
         self._raw = self.raw_path.open("x", encoding="utf-8", newline="\n")
         self._csv = self.csv_path.open("x", encoding="utf-8", newline="")
         self._writer = csv.writer(self._csv)
@@ -36,7 +38,14 @@ class Recorder:
         self._writer.writerow([stamp, *("" if v is None else v for v in values)])
         self._csv.flush()
 
+    def write_frame(self, jpeg: bytes) -> None:
+        if self._video is None:
+            self._video = self.video_path.open("xb")
+        self._video.write(jpeg)
+
     def close(self) -> None:
+        if self._video is not None:
+            self._video.close()
         self._raw.close()
         self._csv.close()
 
