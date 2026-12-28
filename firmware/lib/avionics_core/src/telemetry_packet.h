@@ -4,12 +4,12 @@
 
 #include "flight_state.h"
 
-// 遙測封包 v0（草案）。格式說明在 docs/interfaces.md，兩邊必須一致。
+// 遙測封包 v1（草案，加入 GPS）。格式說明在 docs/interfaces.md，兩邊必須一致。
 namespace avionics {
 
 const uint8_t kPacketMagic = 0x4E;    // 'N'，用來快速排除別人的 LoRa 封包
-const uint8_t kPacketVersion = 0;
-const size_t kPacketSize = 21;
+const uint8_t kPacketVersion = 1;
+const size_t kPacketSize = 30;
 
 enum TelemetryFlag : uint16_t {
   kFlagSimulated = 1u << 0,        // 模擬資料，不可當成真實飛行
@@ -18,6 +18,8 @@ enum TelemetryFlag : uint16_t {
   kFlagBatteryInvalid = 1u << 3,
   kFlagSelfTestFailed = 1u << 4,
   kFlagStateTimeout = 1u << 5,     // 曾有狀態是因為逾時才轉換
+  kFlagGpsInvalid = 1u << 6,       // 沒有定位，經緯度不可使用
+  kFlagLogFailed = 1u << 7,        // microSD 沒有在記錄
 };
 
 struct TelemetryData {
@@ -29,6 +31,9 @@ struct TelemetryData {
   float velocityMps;     // 向上為正
   float accelG;          // 沿箭身方向；靜止直立時約 +1 g
   uint16_t batteryMv;
+  int32_t latitudeE7;    // 緯度乘以 10^7。用整數，因為 float 只準到約 1 m
+  int32_t longitudeE7;
+  uint8_t satellites;
 };
 
 enum class DecodeResult : uint8_t { Ok, WrongSize, WrongMagic, WrongVersion, BadCrc, BadState };

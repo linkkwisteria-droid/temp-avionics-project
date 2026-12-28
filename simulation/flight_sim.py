@@ -12,11 +12,15 @@ from __future__ import annotations
 
 import argparse
 import csv
+import math
 import random
 from dataclasses import dataclass
 from pathlib import Path
 
 G = 9.80665
+# 測試用座標與風速，不是真實發射場。
+PAD_LAT, PAD_LON = 23.0, 120.2
+WIND_EAST_MPS = 3.0
 DATA_DIR = Path(__file__).parent / "data"
 
 
@@ -125,14 +129,23 @@ def write_csv(samples: list[Sample], path: Path) -> None:
 def write_replay(samples: list[Sample], path: Path, period_ms: int = 1000) -> None:
     """寫成和地面韌體 USB 輸出相同的格式，讓電腦端程式不接硬體也能測試。"""
     path.parent.mkdir(parents=True, exist_ok=True)
-    flags = (1 << 0) | (1 << 3)  # 模擬資料、電池電壓無效
+    base_flags = (1 << 0) | (1 << 3)  # 模擬資料、電池電壓無效
     with path.open("w", newline="\n", encoding="utf-8") as f:
         f.write("# simulated flight, not real data\n")
         picked = [s for s in samples if s.time_ms % period_ms == 0]
+        launch_ms = next(s.time_ms for s in samples if s.phase == "BOOST")
+        drift_m = 0.0
         for seq, s in enumerate(picked):
+            if s.phase not in ("PAD", "LANDED"):
+                drift_m = WIND_EAST_MPS * (s.time_ms - launch_ms) / 1000
+            longitude = PAD_LON + drift_m / (111320 * math.cos(math.radians(PAD_LAT)))
+            # 推進時加速度大，GPS 很可能失鎖；故意留空，讓追箭程式練習沒有定位的情況。
+            gps_lost = s.phase == "BOOST"
+            position = "," if gps_lost else f"{PAD_LAT:.7f},{longitude:.7f}"
+            flags = base_flags | (1 << 6 if gps_lost else 0)
             f.write(
-                f"TLM,0,{seq},{s.time_ms},{s.phase},{s.altitude_m:.1f},"
-                f"{s.true_velocity_mps:.1f},{s.accel_g:.2f},0,{flags},,\n"
+                f"TLM,1,{seq},{s.time_ms},{s.phase},{s.altitude_m:.1f},"
+                f"{s.true_velocity_mps:.1f},{s.accel_g:.2f},0,{flags},{position},10,,\n"
             )
 
 
