@@ -107,7 +107,7 @@ stateDiagram-v2
 - 點火相關變更至少兩人審查，其中一人要有飛行經驗。
 - 自動測試通過，不代表可以飛行。
 
-目前 repo 裡**沒有任何點火或開傘輸出**，也沒有分配點火腳位。完整規定見 [SAFETY.md](SAFETY.md)。
+預設韌體**沒有任何點火或開傘輸出**。[開傘介面](docs/recovery-interface.md)只是草案，未通過審查前只准接 LED 或燈泡。完整規定見 [SAFETY.md](SAFETY.md)。
 
 ## 目前進度
 
@@ -122,9 +122,9 @@ stateDiagram-v2
 | 地面韌體 | 能編譯：LoRa 接收、控制板 | 實機收發，要等 Q08 |
 | 電腦端程式 | 網頁介面、警示、圖表、追箭、[飛行後分析](ground-software/README.md) | 接上實際控制板 |
 | 飛行模擬 | 使用 UNO12 推力曲線，最高約 48 m，和 OpenRocket 接近 | 由推進組與結構組確認參數 |
-| 電路 | P1a 麵包板接線圖、[P1b 五塊洞洞板](hardware/p1b-perfboard/README.md)原理圖與雙面接線（草稿） | 依[採購清單](docs/shopping-list.md)買零件、核對腳位、接實物 |
+| 電路 | P1a 麵包板接線圖、[P1b 六塊洞洞板](hardware/p1b-perfboard/README.md)原理圖與雙面接線（草稿） | 依[採購清單](docs/shopping-list.md)買零件、核對腳位、接實物 |
 | LoRa 法規 | 已對照 NCC 現行規範，寫成草稿 | 由另一人核對，並詢問 NCC |
-| 開傘介面 | **沒有** | 先決定腳位與通道數，再通過安全審查 |
+| 開傘介面 | [草案](docs/recovery-interface.md)：IRLZ44N、JST 2P、三路舵機接口；韌體預設關閉 | 決定腳位與通道數，通過安全審查，用 LED 實測 |
 | 手提箱與支架 | [手提箱排列與面板](mechanical/ground-case/README.md)、[兩個支架](mechanical/brackets/README.md)草稿 | 買齊零件、量尺寸再加工 |
 | 外殼 | [P1b 航電架](mechanical/p1b-enclosure/README.md)草稿（用箭身當外筒），可調尺寸 | 量實物、確認航電艙長度、試印 |
 | 追箭雲台、錄影、圖傳 | 程式與電路草稿，圖傳預設關閉 | 依階段做實機測試 |
@@ -134,7 +134,7 @@ stateDiagram-v2
 | 已用軟體測試 | 還需要人用硬體測試 |
 |---|---|
 | 四份韌體編譯，有與沒有 WiFi 設定都編過 | 燒錄與 USB 輸出 |
-| C++ 單元測試 42 項 | 麵包板接線、感測器 I2C 位址 |
+| C++ 單元測試 52 項 | 麵包板接線、感測器 I2C 位址 |
 | 模擬測試 5 項、地面站測試 36 項 | LoRa 收發與距離 |
 | 接線圖規則檢查（ERC）0 錯誤，洞洞板接線檢查（DRC）0 違規 | 續航、搖晃、斷電重啟 |
 | 外殼與手提箱干涉檢查 | 試印、配合度、防水與強度 |

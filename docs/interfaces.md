@@ -139,7 +139,19 @@
 | 狀態燈 | D1（GPIO2） | 慢閃是正在錄影，快閃是有問題 |
 | microSD | CS 21、SCK 7、MISO 8、MOSI 9 | 在 Sense 板上，不外接。Seeed 各頁的 CS 寫法不同，**待驗證** |
 
-### 1.8 來源（2026-12-28 查閱）
+### 1.8 開傘介面（建議，待決 Q03、Q07）
+
+**點火相關，還沒有通過審查。** 預設韌體沒有使用。說明見[開傘介面](recovery-interface.md)。
+
+| J9 腳 | 訊號 | 建議腳位 | 說明 |
+|---|---|---|---|
+| 1 | RECOVERY_FIRE | D0（GPIO1） | 高電位導通；要拆主板 R1、R2、C1，啟用後不再回報電池電壓 |
+| 2 | SERVO1 | GPIO11 | 只有 XIAO ESP32S3 Plus 有；PWM，尚無程式 |
+| 3 | SERVO2 | GPIO12 | 同上 |
+| 4 | SERVO3 | GPIO13 | 同上 |
+| 5 | GND | GND | |
+
+### 1.9 來源（2026-12-28 查閱）
 
 1. [XIAO ESP32S3 說明頁](https://wiki.seeedstudio.com/xiao_esp32s3_getting_started/)：D0–D10 對應、開機設定腳位、電池量測限制
 2. [XIAO ESP32S3 v1.4 原理圖](https://files.seeedstudio.com/wiki/SeeedStudio-XIAO-ESP32S3/new-res/202003751_XIAO%20ESP32S3_v1.4_SCH_260226.pdf.pdf)
@@ -147,7 +159,7 @@
 4. [Wio-SX1262 模組規格書](https://files.seeedstudio.com/products/SenseCAP/Wio_SX1262/Wio-SX1262_Module_Datasheet.pdf)：DIO2 切換收發、DIO3 供電 TCXO（1.7–3.3 V）
 5. [Meshtastic 設定檔](https://github.com/meshtastic/firmware/blob/master/variants/esp32s3/seeed_xiao_s3/variant.h)：第三方，只用來交叉比對
 
-### 1.9 待驗證清單
+### 1.10 待驗證清單
 
 | 項目 | 目前採用 | 為什麼還不確定 |
 |---|---|---|

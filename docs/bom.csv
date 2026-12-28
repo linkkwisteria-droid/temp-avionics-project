@@ -42,3 +42,7 @@ OLED,SSD1306 0.96 吋,I2C 四腳 0x3C,1,52,,暫定,腳位順序 GND、VCC、SCL�
 2.4 GHz 定向天線,待確認,平板天線約 50 mm,1,,,待決,還沒找到有原廠資料的型號
 錄影酬載主控,XIAO ESP32S3 Sense,含相機與 microSD 座,1,462,,暫定,價格為 2026-12-29 蝦皮瑪可希維
 錄影酬載電池,待確認,1S 鋰電池，有保護板,1,,,待決,容量等電流實測；不可和航電共用
+開傘 MOSFET,IRLZ44NPbF,N 通道 TO-220,2,25,https://www.infineon.com/dgdl/irlz44npbf.pdf?fileId=5546d462533600a40153567217c32725,待決,點火相關；3.3 V 閘極導通電阻無保證，須實測；價格為 2026-12-29
+e-match 插座,JST XH 2P,2.5 mm 腳距 3 A,2,,https://www.jst-mfg.com/product/pdf/eng/eXH.pdf,待決,點火相關；測試只接 LED 或燈泡
+保險開關,待確認,三腳 SPDT ON-ON,1,,,待決,D10；選型須經安全審查
+開傘介面電阻與電容,220 ×1、2.2k ×1、10k ×4、470 uF ×1、紅色 LED ×1,每套一組,1,,,待決,開傘介面板
