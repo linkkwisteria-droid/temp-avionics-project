@@ -1,6 +1,15 @@
 # 機上錄影（P3）
 
-目前只有範圍說明。
+**狀態：韌體、電路與支架有草稿，還沒有實機測試。**
+
+| 部分 | 位置 |
+|---|---|
+| 韌體 | [`firmware/camera/`](../firmware/camera/) |
+| 電路 | [P1b 洞洞板第 5 塊](../hardware/p1b-perfboard/README.md) |
+| 支架 | [`mechanical/brackets/`](../mechanical/brackets/README.md) |
+| 設計說明 | [錄影與圖傳設計](../docs/design/video.md) |
+
+使用 XIAO ESP32S3 Sense，一通電就開始錄影，每 5 分鐘換一個檔。
 
 **範圍**：選擇並測試獨立、自帶電池、會自動分段存檔的小相機。
 

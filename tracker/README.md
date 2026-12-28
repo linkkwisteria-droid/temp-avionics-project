@@ -1,6 +1,15 @@
 # 自動追箭天線（P2）
 
-目前只有範圍說明，還沒有程式。
+**狀態：程式與模擬測試有草稿，還沒有做過實體雲台。**
+
+| 部分 | 位置 |
+|---|---|
+| 角度計算（筆電） | [`ground-software/ground_station/tracking.py`](../ground-software/ground_station/tracking.py) |
+| 舵機與模式（控制板） | [`firmware/control/`](../firmware/control/) |
+| 天線轉接板 | [`mechanical/brackets/`](../mechanical/brackets/README.md) |
+| 設計說明 | [地面站設計](../docs/design/ground.md) |
+
+用雙軸舵機雲台與兩顆 MG90S。模擬測試的誤差小於**假設**的 30° 半波束寬；天線還沒選，實際波束寬待決。
 
 **範圍**：用 GPS 與氣壓高度計算方位、仰角，帶動雙軸機構對準火箭。
 

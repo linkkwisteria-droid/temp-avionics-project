@@ -2,8 +2,10 @@
 
 | 資料夾 | 內容 |
 |---|---|
-| `flight/` | 空中端。目前每秒送一包**模擬**遙測，沒有點火或開傘輸出 |
-| `ground/` | 地面端。收 LoRa，從 USB 印出 |
+| `flight/` | 空中端。讀感測器、判斷階段、存 microSD、送遙測。沒有點火或開傘輸出 |
+| `ground/` | 地面 LoRa 板。收 LoRa，從 USB 印出，也送給控制板 |
+| `control/` | 地面控制板。雲台、面板、OLED、WiFi 熱點、圖傳轉送 |
+| `camera/` | 錄影酬載。錄到 microSD，可選擇用 WiFi 傳預覽 |
 | `lib/avionics_core/` | 不依賴硬體：封包、CRC、狀態機、單位換算 |
 | `lib/lora_link/` | 腳位、LoRa 設定與收發 |
 | `tests/` | 在電腦上跑的單元測試 |
@@ -22,7 +24,14 @@ pio run -d firmware/flight -t upload       # 燒錄
 pio device monitor -b 115200               # 看輸出
 ```
 
-地面端把 `flight` 換成 `ground`。
+其他板子把 `flight` 換成 `ground`、`control` 或 `camera`。`flight` 有兩種版本，**燒錄時要指定**：
+
+```
+pio run -d firmware/flight -e simulated -t upload   # 不接感測器，用模擬資料練習
+pio run -d firmware/flight -e flight -t upload      # 接上真實感測器
+```
+
+真實版開機後停在 CONFIG。在序列埠監看視窗輸入 `PAD` 才會進入待發射，輸入 `RESET` 可以重來（飛行中無效）。這兩個指令只能從 USB 輸入。
 
 ## 啟用 LoRa
 
@@ -34,6 +43,15 @@ pio device monitor -b 115200               # 看輸出
 4. **先接好天線**，再重新編譯燒錄。
 
 `radio_local.h` 不會進 repo。
+
+## 啟用 WiFi
+
+| 板子 | 複製這個檔案 | 沒有它時 |
+|---|---|---|
+| 控制板 | `control/include/ground_wifi.example.h` → `ground_wifi.h` | 沒有熱點，其他功能照常 |
+| 錄影酬載 | `camera/include/camera_wifi.example.h` → `camera_wifi.h` | 只錄影，不發射任何訊號 |
+
+密碼要改掉。錄影酬載的 WiFi 和 D02 有衝突，**團隊同意前不要在飛行中開啟**。
 
 ## 單元測試
 

@@ -36,17 +36,19 @@
 flowchart LR
   subgraph AIR["空中次系統（在火箭上）"]
     S["感測器<br>IMU、氣壓計、GPS"] --> M["主控板<br>XIAO ESP32S3"]
-    M --> F["機上快閃<br>完整資料"]
+    M --> F["機上 microSD<br>完整資料"]
     M --> L["LED 與蜂鳴器<br>顯示狀態"]
     M --> T["LoRa 發射"]
   end
   subgraph GND["地面次系統"]
-    R["LoRa 接收<br>手持天線"] --> P["電腦<br>顯示、存檔、重播"]
+    R["LoRa 接收"] --> K["控制板<br>面板、雲台、WiFi 熱點"]
+    K <--> P["電腦<br>顯示、存檔、追箭計算"]
   end
+  C["錄影酬載<br>獨立電源"] -. "預覽，預設關閉" .-> K
   T -. "只傳摘要" .-> R
 ```
 
-這是規劃的樣子，目前完成的部分見[目前進度](#目前進度)。
+程式都有草稿，但**還沒有接過實物**。完整說明見[設計書](docs/design/README.md)。
 
 1. **量測**：IMU 量加速度與轉動，氣壓計推算高度，GPS 提供位置。
 2. **判斷**：狀態機依資料判斷飛行階段。
@@ -115,26 +117,30 @@ stateDiagram-v2
 |---|---|---|
 | 計畫與規範 | 年度計畫、設計決策、安全規定、貢獻方式草案 | 確認負責人與安全審查人 |
 | 新生訓練 | 四堂課與一個總練習的教材草稿 | 實際上課，依回饋修改 |
-| 遙測封包、CRC、狀態機 | 草案完成，有單元測試 | 加入 GPS，用推力曲線決定門檻值 |
-| 空中韌體 | 能編譯，只送**模擬**資料 | 燒錄到實機，接感測器 |
-| 地面韌體 | 能編譯，收 LoRa 後從 USB 印出 | 實機收發，要等 Q08 |
-| 電腦端程式 | 可顯示、存檔、重播 | 斷訊警示、圖表 |
-| 飛行模擬 | 可產生帶雜訊的測試資料 | 換成真實的推力與重量 |
-| 電路 | P1a 麵包板接線圖、[P1b 三塊洞洞板](hardware/p1b-perfboard/README.md)原理圖與雙面接線（草稿） | 依[採購清單](docs/shopping-list.md)買零件、核對腳位、接實物 |
+| 遙測封包 v1、CRC、狀態機 | 草案完成，含 GPS，有單元測試 | 審查[門檻建議值](docs/design-decisions.md) |
+| 空中韌體 | 能編譯：感測器、GPS、microSD、遙測，也有模擬版 | 燒錄到實機，接感測器 |
+| 地面韌體 | 能編譯：LoRa 接收、控制板 | 實機收發，要等 Q08 |
+| 電腦端程式 | 網頁介面、警示、圖表、追箭、[飛行後分析](ground-software/README.md) | 接上實際控制板 |
+| 飛行模擬 | 使用 UNO12 推力曲線，最高約 48 m，和 OpenRocket 接近 | 由推進組與結構組確認參數 |
+| 電路 | P1a 麵包板接線圖、[P1b 五塊洞洞板](hardware/p1b-perfboard/README.md)原理圖與雙面接線（草稿） | 依[採購清單](docs/shopping-list.md)買零件、核對腳位、接實物 |
 | LoRa 法規 | 已對照 NCC 現行規範，寫成草稿 | 由另一人核對，並詢問 NCC |
 | 開傘介面 | **沒有** | 先決定腳位與通道數，再通過安全審查 |
+| 手提箱與支架 | [手提箱排列與面板](mechanical/ground-case/README.md)、[兩個支架](mechanical/brackets/README.md)草稿 | 買齊零件、量尺寸再加工 |
 | 外殼 | [P1b 航電架](mechanical/p1b-enclosure/README.md)草稿（用箭身當外筒），可調尺寸 | 量實物、確認航電艙長度、試印 |
-| 追蹤天線、錄影、圖傳 | 只有範圍說明 | 依階段進行 |
+| 追箭雲台、錄影、圖傳 | 程式與電路草稿，圖傳預設關閉 | 依階段做實機測試 |
 
 ### 測試狀況
 
 | 已用軟體測試 | 還需要人用硬體測試 |
 |---|---|
-| 兩份韌體編譯 | 燒錄與 USB 輸出 |
-| C++ 單元測試 20 項 | 麵包板接線、感測器 I2C 位址 |
-| 模擬測試 3 項、地面站測試 11 項 | LoRa 收發與距離 |
+| 四份韌體編譯，有與沒有 WiFi 設定都編過 | 燒錄與 USB 輸出 |
+| C++ 單元測試 42 項 | 麵包板接線、感測器 I2C 位址 |
+| 模擬測試 5 項、地面站測試 36 項 | LoRa 收發與距離 |
 | 接線圖規則檢查（ERC）0 錯誤，洞洞板接線檢查（DRC）0 違規 | 續航、搖晃、斷電重啟 |
-| 外殼零件干涉檢查 | 試印、配合度、防水與強度 |
+| 外殼與手提箱干涉檢查 | 試印、配合度、防水與強度 |
+| 追箭角度、圖傳拆包與拼回 | 雲台、錄影與圖傳 |
+
+完整項目見[硬體測試表](docs/hardware-tests.md)，**目前一項都還沒做**。
 
 LoRa **預設不發射**。NCC 現行規範把 920–925 MHz 開放給物聯網器材，但我們目前的設定（125 kHz、固定頻率）只能用很小的功率。要用到室外 0.5 W 的上限，須把頻寬加大到 500 kHz 或改用跳頻。設定還沒決定，自組航電與火箭上的使用也還要問 NCC。詳見 [LoRa 法規查證](docs/lora-regulations.md)。
 
@@ -207,11 +213,13 @@ python -m ground_station --replay ../simulation/data/nominal_replay.txt --speed 
 | [firmware/](firmware/README.md) | 空中與地面韌體、共用程式、單元測試 |
 | [ground-software/](ground-software/README.md) | 電腦端程式（Python） |
 | [simulation/](simulation/README.md) | 模擬飛行資料 |
-| [hardware/](hardware/README.md)、[mechanical/](mechanical/README.md) | 電路與外殼 |
-| [tracker/](tracker/README.md)、[camera/](camera/README.md)、[video-link/](video-link/README.md) | 之後的階段，目前只有範圍說明 |
+| [hardware/](hardware/README.md)、[mechanical/](mechanical/README.md) | 電路、外殼、手提箱與支架 |
+| [tracker/](tracker/README.md)、[camera/](camera/README.md)、[video-link/](video-link/README.md) | 追箭、錄影、圖傳的範圍與狀態 |
 
 ### 重要文件
 
+- [設計書](docs/design/README.md)：整套系統怎麼分工、為什麼
+- [組裝與接線教學](docs/assembly.md)、[使用說明書](docs/user-manual.md)、[硬體測試表](docs/hardware-tests.md)
 - [年度計畫](docs/annual-plan.md)：做什麼、何時做、怎樣算通過
 - [設計決策](docs/design-decisions.md)：決定了什麼、還有什麼沒決定
 - [介面定義](docs/interfaces.md)：腳位、封包、狀態機
