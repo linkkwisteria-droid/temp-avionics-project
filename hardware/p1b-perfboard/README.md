@@ -1,6 +1,6 @@
 # P1b 洞洞板（草稿 rev 0.3）
 
-五塊雙面洞洞板的原理圖、擺放與接線。**沒有點火或開傘電路，尚未經實機驗證，通過 P1b 測試與審查前不可上箭。**
+六塊雙面洞洞板的原理圖、擺放與接線。**第 6 塊是開傘介面，屬於點火相關電路，只准接 LED 或燈泡。全部尚未經實機驗證，通過 P1b 測試與審查前不可上箭。**
 
 | 板子 | 內容 | 原理圖 | 接線圖 | 接線表 |
 |---|---|---|---|---|
@@ -9,6 +9,7 @@
 | 3 地面 LoRa 板 | 主控與 LoRa、LED、蜂鳴器，由 J5 把資料送給控制板 | [PDF](exports/p1b-ground-schematic.pdf) | [PDF](exports/p1b-ground-wiring.pdf) | [CSV](exports/p1b-ground-wiring.csv) |
 | 4 地面控制板 | ESP32-S3-DevKitC-1U、搖桿、按鈕、OLED、舵機、蜂鳴器 | [PDF](exports/p1b-control-schematic.pdf) | [PDF](exports/p1b-control-wiring.pdf) | [CSV](exports/p1b-control-wiring.csv) |
 | 5 錄影酬載板 | XIAO ESP32S3 Sense、電池輸入、狀態燈 | [PDF](exports/p1b-camera-schematic.pdf) | [PDF](exports/p1b-camera-wiring.pdf) | [CSV](exports/p1b-camera-wiring.csv) |
+| 6 開傘介面板 | IRLZ44N、保險開關、e-match 插座、三路舵機。見[說明](../../docs/recovery-interface.md) | [PDF](exports/p1b-recovery-schematic.pdf) | [PDF](exports/p1b-recovery-wiring.pdf) | [CSV](exports/p1b-recovery-wiring.csv) |
 
 ## 3D 檢視
 

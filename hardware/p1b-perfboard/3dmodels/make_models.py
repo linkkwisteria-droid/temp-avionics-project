@@ -148,6 +148,18 @@ def gps():
     )
 
 
+def recovery_parts():
+    """開傘介面用的 MOSFET 與 JST XH 插座。外形是一般 TO-220 與 XH 的概略尺寸。"""
+    body = box(-2.46, -1.3, 4.0, 7.54, 3.2, 13.0)
+    tab = box(-2.46, 1.9, 13.0, 7.54, 3.2, 19.5).cut(
+        cq.Workplane("XZ").circle(1.8).extrude(9).translate((G, 8, 16.5)))
+    save("TO-220_G-D-S", (pins(row(3), 4.0), "silver"), (body, "black"), (tab, "silver"))
+    shell = box(-2.45, -2.4, 0, 4.99, 3.4, 7).cut(box(-1.65, -1.6, 1.5, 4.19, 2.6, 8))
+    # 直接焊的線：這兩處故意不用插座，避免和 e-match 的插座插錯。
+    save("Wires_2P", *[(cyl(i * G, 0, 0.8, 0.0, 9.0), c) for i, c in enumerate(("red", "black"))])
+    save("JST_XH_2P", (shell, "white"), (pins(row(2), 6), "silver"))
+
+
 def main():
     xiao()
     gps()
@@ -167,7 +179,8 @@ def main():
         [(-1.2, 2.6), (13.9, 2.6)], 1.0,
         lambda t: [(box(-0.8, 4.2, t, 13.5, 16.7, t + 1.9), "silver"), (box(0.8, 10, t + 0.5, 11.8, 19.5, t + 1.3), "black")],
     )
-    for n in (3, 4):
+    recovery_parts()
+    for n in (3, 4, 5):
         save(f"Header_1x{n:02d}", (strip(n), "black"), (pins(row(n), 8.5), "gold"))
     devkit()
     sense()
