@@ -20,7 +20,10 @@ using namespace avionics;
 namespace {
 
 const uint32_t kStepMs = 20;
-const uint32_t kTelemetryPeriodMs = 1000;
+// UNO12 小火箭的推進段只有約 0.8 秒，每秒一筆會整段漏掉，所以飛行中要送快一點。
+// 一包在目前的 LoRa 設定約 72 ms，200 ms 來得及送完。占用時間是否合規仍待 Q08。
+const uint32_t kGroundTelemetryMs = 1000;
+const uint32_t kFlightTelemetryMs = 200;
 
 StateMachine stateMachine(assumedFlightConfig());
 AltitudeFilter altitudeFilter(0.2f, 0.02f);  // 假設值，要用實測資料調整
@@ -33,6 +36,11 @@ uint32_t lastStepMs = 0;
 uint32_t lastTelemetryMs = 0;
 
 bool onGround() { return stateMachine.state() < FlightState::Boost; }
+
+uint32_t telemetryPeriodMs() {
+  return onGround() || stateMachine.state() == FlightState::Landed ? kGroundTelemetryMs
+                                                                  : kFlightTelemetryMs;
+}
 
 uint16_t readBatteryMv() {
   // 兩顆 220k 分壓，量到的是電池電壓的一半。
@@ -175,7 +183,7 @@ void loop() {
   sensors::serviceGps(now);
   serviceUsbCommands();
   if (now - lastStepMs >= kStepMs) step(now);
-  if (now - lastTelemetryMs >= kTelemetryPeriodMs) {
+  if (now - lastTelemetryMs >= telemetryPeriodMs()) {
     lastTelemetryMs = now;
     sendTelemetry(now);
   }
