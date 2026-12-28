@@ -5,6 +5,8 @@
 | 位置 | 內容 | 狀態 |
 |---|---|---|
 | [p1b-enclosure/](p1b-enclosure/README.md) | P1b 航電架：鏤空滑軌與兩片端板，用箭身當外筒 | 草稿，尚未列印 |
+| [ground-case/](ground-case/README.md) | 地面站手提箱排列與面板 | 草稿，尚未加工 |
+| [brackets/](brackets/README.md) | 雲台天線轉接板、錄影酬載支架 | 草稿，尚未列印 |
 
 **已知條件**
 - 箭身內徑 50 mm，內部板子直徑 40 mm，外殼每側約剩 5 mm。
