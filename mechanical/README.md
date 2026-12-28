@@ -4,7 +4,7 @@
 
 | 位置 | 內容 | 狀態 |
 |---|---|---|
-| [p1b-enclosure/](p1b-enclosure/README.md) | P1b 抽屜式圓筒外殼 | 草稿，尚未列印 |
+| [p1b-enclosure/](p1b-enclosure/README.md) | P1b 航電架：鏤空滑軌與兩片端板，用箭身當外筒 | 草稿，尚未列印 |
 
 **已知條件**
 - 箭身內徑 50 mm，內部板子直徑 40 mm，外殼每側約剩 5 mm。

@@ -123,7 +123,7 @@ stateDiagram-v2
 | 電路 | P1a 麵包板接線圖、[P1b 三塊洞洞板](hardware/p1b-perfboard/README.md)原理圖與雙面接線（草稿） | 買零件、核對腳位、接實物 |
 | LoRa 法規 | 已對照 NCC 現行規範，寫成草稿 | 由另一人核對，並詢問 NCC |
 | 開傘介面 | **沒有** | 先決定腳位與通道數，再通過安全審查 |
-| 外殼 | [P1b 抽屜式圓筒外殼](mechanical/p1b-enclosure/README.md)草稿，可調尺寸 | 量實物、確認航電艙長度、試印 |
+| 外殼 | [P1b 航電架](mechanical/p1b-enclosure/README.md)草稿（用箭身當外筒），可調尺寸 | 量實物、確認航電艙長度、試印 |
 | 追蹤天線、錄影、圖傳 | 只有範圍說明 | 依階段進行 |
 
 ### 測試狀況

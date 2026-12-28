@@ -1,4 +1,4 @@
-"""產生 P1b 航電外殼，並檢查零件有沒有互相卡到。
+"""產生 P1b 航電架（滑軌與兩片端板），並檢查零件有沒有互相卡到。
 
 執行：python mechanical/p1b-enclosure/enclosure.py
 需要：pip install cadquery（Python 3.13 可用，3.15 目前沒有安裝檔）
@@ -15,8 +15,6 @@ import params as p
 OUT = Path(__file__).parent / "exports"
 
 LENGTH = p.TAIL_GAP + 2 * p.PCB_L + p.BOARD_GAP + p.NOSE_GAP
-R_IN = p.TUBE_OD / 2 - p.TUBE_WALL
-R_SPIGOT = R_IN - p.FIT
 MAIN_Z = p.TAIL_GAP
 UPPER_Z = MAIN_Z + p.PCB_L + p.BOARD_GAP
 PCB_BACK_Y = p.PCB_FRONT_Y - p.PCB_T
@@ -83,99 +81,92 @@ def components():
 # ---- 列印件 ----------------------------------------------------------------
 
 
-def tube():
-    t = cyl(p.TUBE_OD / 2, 0, LENGTH)
-    for z in (0, LENGTH - p.BAND_LEN):
-        t = t.union(cyl(p.BAND_OD / 2, z, z + p.BAND_LEN))
-    t = t.cut(cyl(R_IN, -1, LENGTH + 1))
-    for z in (p.SPIGOT_LEN / 2, LENGTH - p.SPIGOT_LEN / 2):
-        for a in p.SCREW_ANGLES:
-            t = t.cut(radial(p.SCREW_CLEAR / 2, a, z, 15, 30))
-            # 沉頭：螺絲頭不能凸出，否則塞不進箭身
-            r = p.BAND_OD / 2
-            cone = cq.Solid.makeCone(
-                p.SCREW_CLEAR / 2, p.SCREW_HEAD / 2, 1.2, pnt=cq.Vector(r - 1.2, 0, z), dir=cq.Vector(1, 0, 0)
-            )
-            t = t.cut(cq.Workplane(obj=cone).rotate((0, 0, 0), (0, 0, 1), a))
-    baro_z = main_xz(25, 53.5)[1]
-    for a in (80, 90, 100):  # 三個小孔，避免單孔堵住或受側風影響
-        t = t.cut(radial(p.VENT_D / 2, a, baro_z, 15, 30))
-    led_x, led_z = upper_xz(35.24, 43.97)
-    t = t.cut(radial(p.LED_D / 2, math.degrees(math.atan2(p.PCB_FRONT_Y + 4, led_x)), led_z, 15, 30))
-    return t
+def post_positions():
+    dx, dz = p.PCB_W / 2 - p.PCB_HOLE_INSET, p.PCB_HOLE_INSET
+    return [(x, z0 + z) for z0 in (MAIN_Z, UPPER_Z) for x in (-dx, dx) for z in (dz, p.PCB_L - dz)]
 
 
-def spigot(z0, z1):
-    return cyl(R_SPIGOT, z0, z1).cut(cyl(R_SPIGOT - p.SPIGOT_WALL, z0 - 1, z1 + 1))
-
-
-def tail_sled():
-    """尾蓋與滑軌做成一件，拆三顆螺絲就能整組抽出。"""
-    g = p.GASKET_T
-    s = cyl(p.BAND_OD / 2, -g - p.FLANGE_T, -g).union(spigot(-g, p.SPIGOT_LEN))
-    s = s.union(box(-20, 20, PLATE_BOT_Y, PLATE_TOP_Y, -g, LENGTH - 0.5))
-    for sign in (-1, 1):
-        a, b = sorted((sign * p.RAIL_X[0], sign * p.RAIL_X[1]))
-        s = s.union(box(a, b, PLATE_BOT_Y - p.RAIL_H, PLATE_BOT_Y, -g, LENGTH - p.SPIGOT_LEN - 2))
-    posts = []
+def sled():
+    """滑軌。底面是平的，可以平放列印，不需要支撐。"""
+    s = box(-20, 20, PLATE_BOT_Y, PLATE_TOP_Y, p.FIT, LENGTH - p.FIT)
+    margin = p.STANDOFF_D / 2 + 1.5
+    spans = []
     for z0 in (MAIN_Z, UPPER_Z):
-        for x in (-1, 1):
-            for z in (p.PCB_HOLE_INSET, p.PCB_L - p.PCB_HOLE_INSET):
-                posts.append((x * (p.PCB_W / 2 - p.PCB_HOLE_INSET), z0 + z))
-    for x, z in posts:
+        spans.append((z0 + p.PCB_HOLE_INSET + margin, z0 + p.PCB_L - p.PCB_HOLE_INSET - margin))
+    for a, b in spans:  # 板邊沒有銅柱的地方不需要材料
+        for x in (-21, p.RAIL_X[1]):
+            s = s.cut(box(x, x + 21 - p.RAIL_X[1], PLATE_BOT_Y - 1, PLATE_TOP_Y + 1, a, b))
+    # 電池背後保留實心：板子背面的焊點不能有機會刺到電池
+    bat0, bat1 = p.BAT_Z - 1, p.BAT_Z + p.BAT_L + 1
+    for a, b in spans:
+        for w0, w1 in ((a, min(b, bat0)), (max(a, bat1), b)):
+            if w1 - w0 < 8:
+                continue
+            n = max(1, round((w1 - w0) / 24))
+            step = (w1 - w0 + 2) / n  # 每 24 mm 左右留一條 2 mm 橫桿
+            for k in range(n):
+                z = w0 + k * step
+                s = s.cut(box(-p.WINDOW_X, p.WINDOW_X, PLATE_BOT_Y - 1, PLATE_TOP_Y + 1, z, z + step - 2))
+    for x in (-p.RAIL_X[1], p.RAIL_X[0]):
+        s = s.union(box(x, x + p.RAIL_X[1] - p.RAIL_X[0], PLATE_TOP_Y, PLATE_TOP_Y + p.RAIL_H, 8.5, LENGTH - 8.5))
+    for x, z in post_positions():
         s = s.union(cyl_y(p.STANDOFF_D / 2, PLATE_TOP_Y - 0.1, PCB_BACK_Y, x, z))
-    # 減重孔，避開電池與銅柱
-    for z0 in (MAIN_Z, UPPER_Z):
-        for z in (z0 + 8, z0 + 34):
-            if z + 18 < p.BAT_Z or z > p.BAT_Z + p.BAT_L:
-                s = s.cut(box(-11, 11, PLATE_BOT_Y - 1, PLATE_TOP_Y + 1, z, z + 18))
-    # 電池束帶槽
-    for x in (-15.2, 12.2):
+    for x in (-15.2, 12.2):  # 電池束帶槽
         for z in (p.BAT_Z + 4, p.BAT_Z + p.BAT_L - 14):
-            s = s.cut(box(x, x + 3, PLATE_BOT_Y - 1, PLATE_TOP_Y + 1, z, z + 10))
-    for x, z in posts:
-        s = s.cut(cyl_y(p.SCREW_PILOT / 2, PLATE_BOT_Y - 1, PCB_BACK_Y + 1, x, z))
-    # 擋住記憶卡，震動時才不會退出來
-    sd_x = main_xz(30.16, 0)[0]
-    s = s.union(box(sd_x - 5, sd_x + 5, p.PCB_FRONT_Y + 2.5, p.PCB_FRONT_Y + 6.5, -g - 0.1, p.SD_STOP_Z))
-    lo, hi = -g - p.FLANGE_T - 1, p.SPIGOT_LEN + 1
-    (ux, uy), (uw, uh) = p.USB_POS, p.USB_SIZE
-    s = s.cut(box(ux - uw / 2, ux + uw / 2, uy - uh / 2, uy + uh / 2, lo, hi))
-    for (x, y), d in ((p.ANT_POS, p.ANT_D), (p.SWITCH_POS, p.SWITCH_D)):
-        s = s.cut(cyl(d / 2, lo, hi, x, y)).cut(cyl(5.0, -g, hi, x, y))
-    for a in p.SCREW_ANGLES:
-        s = s.cut(radial(p.SCREW_PILOT / 2, a, p.SPIGOT_LEN / 2, 15, 30))
+            s = s.cut(box(x, x + 3, PLATE_BOT_Y - 1, PLATE_TOP_Y + 0.01, z, z + 10))
+    for x, z in post_positions():
+        s = s.cut(cyl_y(p.PILOT_M2 / 2, PLATE_BOT_Y - 1, PCB_BACK_Y + 1, x, z))
+    for x in clamp_screws_x():
+        for z in (4.0, LENGTH - 4.0):
+            s = s.cut(cyl_y(p.CLEAR_M2 / 2, PLATE_BOT_Y - 1, PLATE_TOP_Y + 1, x, z))
     return s
 
 
-def nose_cap():
-    g = p.GASKET_T
-    c = cyl(p.BAND_OD / 2, LENGTH + g, LENGTH + g + p.FLANGE_T).union(spigot(LENGTH - p.SPIGOT_LEN, LENGTH + g))
-    # 溝槽卡住滑軌前端，減少晃動
-    c = c.cut(box(-20.3, 20.3, PLATE_BOT_Y - 0.25, PLATE_TOP_Y + 0.25, LENGTH - p.SPIGOT_LEN - 1, LENGTH))
-    for a in p.SCREW_ANGLES:
-        c = c.cut(radial(p.SCREW_PILOT / 2, a, LENGTH - p.SPIGOT_LEN / 2, 15, 30))
-    return c
+def clamp_screws_x():
+    c = (p.CLAMP_X[0] + p.CLAMP_X[1]) / 2
+    return (-c, c)
 
 
-def gasket(z0):
-    return cyl(p.BAND_OD / 2, z0, z0 + p.GASKET_T).cut(cyl(R_IN, z0 - 1, z0 + p.GASKET_T + 1))
+def end_plate(tail):
+    """端板。先以尾端的方向建模，頭端再鏡射到另一頭。"""
+    e = cyl(p.END_OD / 2, -p.END_T, 0)
+    y0, y1 = PLATE_BOT_Y - p.CLAMP_LIP, PLATE_TOP_Y + p.CLAMP_LIP
+    for a, b in ((-p.CLAMP_X[1], -p.CLAMP_X[0]), p.CLAMP_X):
+        e = e.union(box(a, b, y0, y1, -0.1, p.CLAMP_LEN))
+    for a in p.BODY_SCREW_ANGLES:
+        boss = box(p.BOSS_R, 30, -p.BOSS_W / 2, p.BOSS_W / 2, -0.1, p.BOSS_LEN)
+        e = e.union(boss.rotate((0, 0, 0), (0, 0, 1), a).intersect(cyl(p.END_OD / 2, -1, 20)))
+    e = e.cut(box(-21, 21, PLATE_BOT_Y - p.FIT, PLATE_TOP_Y + p.FIT, 0, 20))
+    for x in clamp_screws_x():
+        e = e.cut(cyl_y(p.PILOT_M2 / 2, y0 - 1, y1 + 1, x, 4.0))
+        e = e.cut(cyl_y(p.CLEAR_M2 / 2, PLATE_TOP_Y, y1 + 1, x, 4.0))
+    for a in p.BODY_SCREW_ANGLES:
+        e = e.cut(radial(p.BODY_SCREW_PILOT / 2, a, p.BOSS_LEN / 2, 15, 30))
+    if not tail:
+        return e.mirror("XY").translate((0, 0, LENGTH))
+    sd_x = main_xz(30.16, 0)[0]
+    e = e.union(box(sd_x - 5, sd_x + 5, p.PCB_FRONT_Y + 2.5, p.PCB_FRONT_Y + 5.0, -0.1, p.SD_STOP_Z))
+    (ux, uy), (uw, uh) = p.USB_POS, p.USB_SIZE
+    e = e.cut(box(ux - uw / 2, ux + uw / 2, uy - uh / 2, uy + uh / 2, -5, 1))
+    for (x, y), d in ((p.ANT_POS, p.ANT_D), (p.SWITCH_POS, p.SWITCH_D)):
+        e = e.cut(cyl(d / 2, -5, 1, x, y))
+    return e
 
 
 def usb_plug():
     """TPU 塞子，飛行時塞住 USB 開口。"""
     (x, y), (w, h) = p.USB_POS, p.USB_SIZE
-    z = -p.GASKET_T - p.FLANGE_T
-    s = box(x - w / 2 + 0.1, x + w / 2 - 0.1, y - h / 2 + 0.1, y + h / 2 - 0.1, z, z + 5)
-    return s.union(box(x - w / 2 - 1.5, x + w / 2 + 1.5, y - h / 2 - 1.5, y + h / 2 + 1.5, z - 1, z))
+    z = -p.END_T
+    s = box(x - w / 2 + 0.1, x + w / 2 - 0.1, y - h / 2 + 0.1, y + h / 2 - 0.1, z, z + 4)
+    s = s.cut(box(x - w / 2 + 1.3, x + w / 2 - 1.3, y - h / 2 + 1.3, y + h / 2 - 1.3, z + 1, z + 5))
+    return s.union(box(x - w / 2 - 1.5, x + w / 2 + 1.5, y - h / 2 - 1.5, y + h / 2 + 1.5, z - 0.8, z))
 
 
 def build():
     return {
-        "tube": tube(),
-        "tail_sled": tail_sled(),
-        "nose_cap": nose_cap(),
-        "gasket": gasket(LENGTH),
+        "sled": sled(),
+        "tail_plate": end_plate(tail=True),
+        "nose_plate": end_plate(tail=False),
         "usb_plug": usb_plug(),
     }
 
@@ -209,7 +200,7 @@ def main():
     for name, s in parts.items():
         n = s.solids().size()
         g = sum(x.Volume() for x in s.solids().vals()) * p.DENSITY
-        total += g * (2 if name == "gasket" else 1)
+        total += g
         print(f"{name:10s} solids={n} mass={g:5.1f} g valid={s.val().isValid()}")
         if n != 1:
             print("  錯誤：零件斷成好幾塊")
@@ -220,7 +211,10 @@ def main():
     for name, s in {**parts, **comps}.items():
         asm.add(s, name=name)
     asm.export(str(OUT / "assembly.step"))
-    print(f"total length {LENGTH + 2 * (p.GASKET_T + p.FLANGE_T):.1f} mm, printed mass {total:.1f} g (100% infill)")
+    print(f"total length {LENGTH + 2 * p.END_T:.1f} mm, printed mass {total:.1f} g (100% infill)")
+    if total > p.MASS_BUDGET:
+        print(f"  錯誤：超過重量預算 {p.MASS_BUDGET} g")
+        return 1
     bad = check(parts, comps)
     for b in bad:
         print("  重疊：", *b)
