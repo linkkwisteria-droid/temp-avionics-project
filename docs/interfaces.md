@@ -120,6 +120,8 @@
 | 頻寬 / SF / CR | 125 kHz / SF7 / 4/5 |
 | 前導碼 | 8 symbols |
 
+**注意**：107 年舊版 NCC 規範要求數位調變的頻寬至少 500 kHz，上面的 125 kHz 固定頻率很可能不符合。現行版待核對，見 [lora-regulations.md](lora-regulations.md)。
+
 頻率與功率寫在自己的 `radio_local.h`，不進 repo。做法見 [firmware/README.md](../firmware/README.md)。
 
 **傳送時間**（21 bytes，依 LoRa 公式計算，尚未實測）：
