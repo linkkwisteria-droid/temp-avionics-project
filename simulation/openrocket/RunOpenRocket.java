@@ -1,8 +1,10 @@
+// 不開視窗執行 OpenRocket 24.12，把結果寫成 CSV。用法見 simulation/README.md。
+// 參數：<火箭.ork> <馬達.eng> <輸出.csv> [發射角度 風速m/s]
 import com.google.inject.*; import info.openrocket.core.startup.Application; import info.openrocket.core.plugin.PluginModule;
 import info.openrocket.swing.utils.CoreServicesModule; import info.openrocket.core.file.GeneralRocketLoader; import info.openrocket.core.file.motor.GeneralMotorLoader;
 import info.openrocket.core.database.motor.*; import info.openrocket.core.motor.*; import info.openrocket.core.simulation.*; import info.openrocket.core.rocketcomponent.*;
 import java.io.*; import java.util.*;
-public class RunOr { public static void main(String[] a) throws Exception {
+public class RunOpenRocket { public static void main(String[] a) throws Exception {
  final ThrustCurveMotorSetDatabase db=new ThrustCurveMotorSetDatabase();
  Application.setInjector(Guice.createInjector(new CoreServicesModule(), new PluginModule(), new AbstractModule(){ protected void configure(){ bind(MotorDatabase.class).toInstance(db); bind(ThrustCurveMotorSetDatabase.class).toInstance(db);} }));
  ThrustCurveMotor motor=null; try(InputStream in=new FileInputStream(a[1])){ for(var b:new GeneralMotorLoader().load(in,a[1])) motor=b.build(); }

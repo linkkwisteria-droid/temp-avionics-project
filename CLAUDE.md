@@ -29,8 +29,11 @@ NCKU ISP 通用火箭航電。主要貢獻者是大一新生。
 ```
 pio test -d firmware/tests                 # C++ 單元測試（電腦上需有 g++）
 pio run -d firmware/flight                 # 編譯空中韌體
-pio run -d firmware/ground                 # 編譯地面韌體
+pio run -d firmware/ground                 # 編譯地面 LoRa 板韌體
+pio run -d firmware/control                # 編譯地面控制板韌體
+pio run -d firmware/camera                 # 編譯錄影酬載韌體
 python simulation/flight_sim.py            # 重新產生模擬資料
 cd simulation && python -m pytest
 cd ground-software && python -m pytest
+cd ground-software && python -m flight_analysis FLT0001.CSV   # 飛行後分析
 ```
