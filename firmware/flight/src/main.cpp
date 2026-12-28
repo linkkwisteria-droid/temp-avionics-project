@@ -1,6 +1,7 @@
 // 空中端韌體：讀感測器、判斷飛行階段、存 microSD、送出遙測。
 //
-// 這份程式沒有任何點火或開傘輸出，也不會接收無線指令。
+// 不會接收任何無線指令。預設編譯沒有開傘輸出；只有放了 recovery_local.h 才會啟用，
+// 而且目前只准接 LED 或燈泡，見 SAFETY.md。
 // 進入待發射只能由人用 USB 輸入 PAD，見 firmware/README.md。
 #include <Arduino.h>
 #include <string.h>
@@ -10,6 +11,7 @@
 #include "flight_config.h"
 #include "flight_log.h"
 #include "lora_link.h"
+#include "recovery.h"
 #include "sensors.h"
 #include "state_machine.h"
 #include "telemetry_packet.h"
@@ -43,6 +45,8 @@ uint32_t telemetryPeriodMs() {
 }
 
 uint16_t readBatteryMv() {
+  // 對輸出腳做類比讀取會改變腳位設定，可能讓開傘輸出失控，所以絕對不能讀。
+  if (recovery::usesBatteryPin()) return 0;
   // 兩顆 220k 分壓，量到的是電池電壓的一半。
   return static_cast<uint16_t>(analogReadMilliVolts(pins::kBatterySense) * 2);
 }
@@ -72,6 +76,7 @@ void step(uint32_t now) {
   in.padRequested = padRequested;
   const FlightState before = stateMachine.state();
   stateMachine.update(in);
+  recovery::update(now, stateMachine);
   if (stateMachine.state() != before) {
     Serial.printf("# state %s\n", flightStateName(stateMachine.state()));
   }
@@ -155,6 +160,7 @@ void updateIndicators(uint32_t now) {
 }  // namespace
 
 void setup() {
+  recovery::begin();  // 必須在最前面
   digitalWrite(pins::kBuzzer, LOW);
   pinMode(pins::kBuzzer, OUTPUT);
   pinMode(pins::kPanelLed, OUTPUT);

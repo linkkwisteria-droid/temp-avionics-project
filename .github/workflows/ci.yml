@@ -37,6 +37,13 @@ jobs:
           done
           pio run -d firmware/${{ matrix.project }}
 
+      # 預設沒有開傘輸出；用範例設定再編一次，確認那段程式也能編譯。
+      - name: Build with example recovery settings
+        if: matrix.project == 'flight'
+        run: |
+          cp firmware/flight/include/recovery_local.example.h firmware/flight/include/recovery_local.h
+          pio run -d firmware/flight
+
   tests:
     runs-on: ubuntu-latest
     timeout-minutes: 15

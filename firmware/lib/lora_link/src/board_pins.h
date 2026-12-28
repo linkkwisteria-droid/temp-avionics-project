@@ -31,7 +31,13 @@ const int kGpsRx = 44;        // D7，MCU 接收，接 GPS 的 TXD
 // 地面 LoRa 板用同一支 D6 把資料送給控制板。
 const int kGroundUartTx = 43;
 
-// 這裡故意沒有點火腳位：腳位分配（Q03）與通道數（Q07）都還沒決定，
-// 而且點火相關程式必須先經過安全審查，見 SAFETY.md。
+// 開傘介面板預留給舵機的三支 PWM 腳位（建議，待決 Q03）。只有 XIAO ESP32S3 Plus 才有，
+// 目前沒有程式使用。
+const int kServo1 = 11;  // D19
+const int kServo2 = 12;  // D18
+const int kServo3 = 13;  // D17
+
+// 這裡故意沒有點火腳位：腳位分配（Q03）與通道數（Q07）都還沒決定。
+// 桌上測試用的腳位只寫在 firmware/flight/include/recovery_local.example.h，見 SAFETY.md。
 
 }  // namespace pins
