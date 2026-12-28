@@ -1,0 +1,29 @@
+# 編譯產物
+.pio/
+build/
+
+# 密碼、金鑰與個人設定：絕對不要進 repo
+radio_local.h
+wifi_secrets.h
+*.key
+*.pem
+.env
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# 地面站錄下的資料（要保存的測試資料請手動放進 docs/test-log/）
+ground-software/logs/
+
+# 編輯器與系統
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Claude Code 個人設定
+.claude/settings.local.json
+CLAUDE.local.md
