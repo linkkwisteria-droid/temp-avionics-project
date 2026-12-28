@@ -1,20 +1,27 @@
 item,part_number,description,quantity,unit_price_ntd,source,status,notes
-MCU 與 LoRa 套件,待確認,XIAO ESP32S3 + Wio-SX1262 板對板接頭版,3,,https://wiki.seeedstudio.com/wio_sx1262_with_xiao_esp32s3_kit/,暫定,"D01 寫空中與地面各一套；年度計畫預算為兩套空中加一套地面，故列 3，待確認"
-IMU,LSM6DSO32（模組參考：Adafruit 4692）,±32 g 加速度計與陀螺儀模組,2,,https://www.adafruit.com/product/4692,暫定,"D05；量程是否足夠待 Q02"
-氣壓計,BMP390（模組參考：Adafruit 4816）,氣壓高度計模組,2,,https://www.adafruit.com/product/4816,暫定,"D05；先選 BMP390，MS5611 為備選"
-GPS 模組,u-blox MAX-M10S（模組待確認）,支援外接主動式天線的 GPS 模組,2,,https://content.u-blox.com/sites/default/files/MAX-M10S_DataSheet_UBX-20035208.pdf,暫定,"D06；先選 M10，M8N 為備選。須有 IPEX 天線座並可用 3.3 V"
+MCU 與 LoRa 套件,待確認,XIAO ESP32S3 + Wio-SX1262 板對板接頭版,3,,https://wiki.seeedstudio.com/wio_sx1262_with_xiao_esp32s3_kit/,暫定,D01 寫空中與地面各一套；年度計畫預算為兩套空中加一套地面，故列 3，待確認
+IMU,LSM6DSO32（模組參考：Adafruit 4692）,±32 g 加速度計與陀螺儀模組,2,,https://www.adafruit.com/product/4692,暫定,D05；量程是否足夠待 Q02
+氣壓計,BMP390（模組參考：Adafruit 4816）,氣壓高度計模組,2,,https://www.adafruit.com/product/4816,暫定,D05；先選 BMP390，MS5611 為備選
+氣壓計（P1b）,GY-BMP280-3.3,BMP280 模組，只能接 3.3 V,2,15,https://shopee.tw/product/405745673/12763534688,暫定,P1b 洞洞板 U3；腳位順序待驗證；價格為 2026-12-29
+GPS 模組,u-blox MAX-M10S（模組待確認）,支援外接主動式天線的 GPS 模組,2,,https://content.u-blox.com/sites/default/files/MAX-M10S_DataSheet_UBX-20035208.pdf,暫定,D06；先選 M10，M8N 為備選。須有 IPEX 天線座並可用 3.3 V
+GPS 模組（P1b）,NEO-M8N 板載天線,38.9 × 25.2 mm，18 g，含陶瓷天線與 SMA,2,252,https://shopee.tw/product/405745673/22359742356,暫定,P1b 洞洞板 U4；選「8M板載天線帶排針」；價格為 2026-12-29
 GPS 天線,待確認,主動式陶瓷天線 1575.42 MHz IPEX,2,,,暫定,D06
 LoRa 天線（空中）,待確認,規劃頻段 920–925 MHz,2,,,待決,頻段待 Q08
 LoRa 手持天線（地面）,待確認,定向天線,1,,,待決,頻段待 Q08
 外部快閃,待確認,SPI 快閃記憶體,0,,,待決,P1a 先用內建快閃；是否需要外部快閃待 Q03
+microSD 模組,3.3 V 迷你 Micro SD,6 腳，無電位轉換,2,6,https://shopee.tw/product/40164091/46919132726,暫定,P1b 洞洞板 U5；尺寸待驗證；價格為 2026-12-29
+microSD 卡,待確認,工業級或高耐用型，容量 32 GB 以下,2,,,暫定,P1b；須實測與 LoRa 共用 SPI
+雙面洞洞板,4 × 6 cm,14 × 20 孔，1.6 mm 厚,6,,https://shopee.tw/product/405745673/11211450268,暫定,P1b 三塊加三塊備用；規格要選 4 × 6
 主電池,待確認,1S 鋰電池 500 mAh,2,,,暫定,D09
 總開關與保險開關,待確認,兩者分開；保險開關須實體切斷點火電路,2,,,待決,D10；選型須經安全審查
 蜂鳴器,待確認,3 V 有源蜂鳴器，電流小於 30 mA,2,,,暫定,D16
 NPN 電晶體,2N3904,驅動蜂鳴器,2,,,暫定,P1a 接線圖 Q1
-電阻,220k ×2、330 ×1、1k ×1、10k ×1,每套一組,2,,,暫定,P1a 接線圖 R1、R2、R5–R7
+電阻,220k ×2、330 ×1、1k ×1、10k ×1,每套一組,2,,,暫定,P1a 接線圖 R1、R2、R5–R7；P1b 每套再加 10k ×1（R3）
 電容,100 nF ×1、10 uF ×1,每套一組,2,,,暫定,P1a 接線圖 C1、C2
 狀態 LED,待確認,一般 LED,2,,,暫定,P1a 接線圖 D1
 測試用 LED 與電阻,待確認,代替 e-match 進行所有開傘介面測試,1,,,待採購,SAFETY.md；數量單位為一包
 銅柱與螺絲,待確認,M2 銅柱與螺絲,1,,,待採購,D12；數量單位為一包
+M2 沉頭自攻螺絲,待確認,外殼蓋子與電路板固定,20,,,待採購,P1b 外殼
+外殼線材,PETG 或 ASA,不可用 PLA 或含碳纖維,1,,,待採購,P1b 外殼；另需少量 TPU 做墊片
 透氣膜,待確認,ePTFE 透氣膜,2,,,待決,D13
 GY-87 練習模組,GY-87,十軸感測器模組，僅供練習,1,,,選配,MPU6050 只有 ±16 g，不可上箭

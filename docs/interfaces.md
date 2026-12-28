@@ -65,7 +65,7 @@
 | 電池電壓 | 未列 | 1 |
 | **合計** | **15** | **13，可用只有 8** |
 
-還差 5 支。方案（內建快閃、減少通道、I2C 擴充、換板）的比較列在 [first-issues.md](first-issues.md) 的 I-01。**結論出來前，不分配點火腳位，也不畫主板。** 下一節的麵包板分配不含點火，因此不受影響。
+還差 5 支。方案（內建快閃、減少通道、I2C 擴充、換板）的比較列在 [first-issues.md](first-issues.md) 的 I-01。**結論出來前，不分配點火腳位，也不畫含點火的正式主板。** 1.5 的麵包板與 1.6 的洞洞板都不含點火，因此不受影響。
 
 ### 1.5 P1a 麵包板腳位分配（暫定）
 
@@ -92,7 +92,27 @@
 
 以上是晶片規格。買回來的模組若自帶穩壓或電位轉換，要再看模組說明。
 
-### 1.6 來源（2026-12-28 查閱）
+### 1.6 P1b 洞洞板腳位分配（暫定）
+
+對應 [P1b 洞洞板](../hardware/p1b-perfboard/README.md)。和 P1a 相同，只多了 microSD。**不含點火腳位。** 韌體還沒有使用這些腳位。
+
+| 腳位 | 訊號 | 和 P1a 的差別 |
+|---|---|---|
+| D2 | SD_CS | 原本留空。microSD 的片選，加 10 kΩ 上拉；這是開機設定腳位，要實測能否正常開機 |
+| D8、D9、D10 | SCK、MISO、MOSI | 原本不外接。LoRa 與 microSD 共用，兩者的片選同時只能有一個為低 |
+| D0、D1、D3–D7 | 同 1.5 | 無 |
+
+8 支可用腳位（D0–D7）已全部用完。之後要加開傘功能，仍須先解決 Q03。
+
+**板間接頭**（主板 J3 ↔ 上層板 J4，腳號相同的直接對接）
+
+| 腳 | 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|---|
+| 訊號 | 3V3 | GND | GPS_RX | GPS_TX | LED | BUZZER |
+
+**電池接頭** J1：1 腳正極、2 腳負極。
+
+### 1.7 來源（2026-12-28 查閱）
 
 1. [XIAO ESP32S3 說明頁](https://wiki.seeedstudio.com/xiao_esp32s3_getting_started/)：D0–D10 對應、開機設定腳位、電池量測限制
 2. [XIAO ESP32S3 v1.4 原理圖](https://files.seeedstudio.com/wiki/SeeedStudio-XIAO-ESP32S3/new-res/202003751_XIAO%20ESP32S3_v1.4_SCH_260226.pdf.pdf)
@@ -100,7 +120,7 @@
 4. [Wio-SX1262 模組規格書](https://files.seeedstudio.com/products/SenseCAP/Wio_SX1262/Wio-SX1262_Module_Datasheet.pdf)：DIO2 切換收發、DIO3 供電 TCXO（1.7–3.3 V）
 5. [Meshtastic 設定檔](https://github.com/meshtastic/firmware/blob/master/variants/esp32s3/seeed_xiao_s3/variant.h)：第三方，只用來交叉比對
 
-### 1.7 待驗證清單
+### 1.8 待驗證清單
 
 | 項目 | 目前採用 | 為什麼還不確定 |
 |---|---|---|
@@ -108,6 +128,8 @@
 | RF_SW 的控制方式 | 接收時高電位 | 規格書沒有說明，做法來自 Meshtastic |
 | 開機瞬間各腳位的電位 | 未量測 | 決定點火腳位前必須用示波器或邏輯分析儀量 |
 | IMU 位址 `0x6A` | DO 空接 | 取決於模組上的電阻，用 I2C 掃描確認 |
+| 氣壓計模組的腳位順序 | VCC、GND、SCL、SDA、CSB、SDO | 商品照片正面沒有印字，收到實物後核對 |
+| microSD 與 LoRa 共用 SPI | 以片選切換 | 部分記憶卡取消選取後仍占用 MISO，須實測 |
 | 蜂鳴器電流 | 假設小於 30 mA | 型號未定，買到後量測 |
 | 套件是 v1.4 還是其他版本 | 假設相同 | 收到實物後核對 |
 

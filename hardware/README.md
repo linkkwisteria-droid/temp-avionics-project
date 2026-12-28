@@ -3,6 +3,7 @@
 | 位置 | 內容 | 狀態 |
 |---|---|---|
 | [p1a-breadboard/](p1a-breadboard/) | P1a 麵包板接線圖（KiCad 10） | 暫定，尚未接過實物 |
+| [p1b-perfboard/](p1b-perfboard/README.md) | P1b 三塊洞洞板的原理圖與雙面接線（KiCad 10） | 草稿，尚未接過實物 |
 
 沒有安裝 KiCad 時，直接看 [PDF](p1a-breadboard/exports/p1a-breadboard.pdf)。
 
@@ -29,7 +30,9 @@
 
 ## 主板
 
-**開始主板設計的條件**
+P1b 洞洞板**不含開傘電路**，不是這裡說的正式主板。
+
+**開始正式主板（含開傘）設計的條件**
 - Q03（腳位不足）有結論，且正式腳位表定案。
 - Q07（開傘通道數）有結論。
 
