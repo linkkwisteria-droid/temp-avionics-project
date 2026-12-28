@@ -25,4 +25,5 @@
 (fp_text user "I2" (at 20.320 -2.400 90) (layer "F.Fab") (effects (font (size 0.7 0.7) (thickness 0.1))))
 (pad "" np_thru_hole circle (at 0.000 -12.700) (size 2.2 2.2) (drill 2.2) (layers "*.Cu" "*.Mask"))
 (pad "" np_thru_hole circle (at 20.320 -12.700) (size 2.2 2.2) (drill 2.2) (layers "*.Cu" "*.Mask"))
+(model "${KIPRJMOD}/3dmodels/LSM6DSO32_Module.step" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))
 )

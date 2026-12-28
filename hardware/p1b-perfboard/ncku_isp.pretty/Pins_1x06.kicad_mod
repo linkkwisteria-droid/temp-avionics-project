@@ -11,4 +11,5 @@
 (pad "4" thru_hole circle (at 7.620 0.000) (size 1.6 1.6) (drill 1) (layers "*.Cu" "*.Mask"))
 (pad "5" thru_hole circle (at 10.160 0.000) (size 1.6 1.6) (drill 1) (layers "*.Cu" "*.Mask"))
 (pad "6" thru_hole circle (at 12.700 0.000) (size 1.6 1.6) (drill 1) (layers "*.Cu" "*.Mask"))
+(model "${KIPRJMOD}/3dmodels/Wires_1x06.step" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))
 )

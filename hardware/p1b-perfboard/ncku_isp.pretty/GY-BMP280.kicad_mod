@@ -17,4 +17,5 @@
 (fp_text user "CSB" (at 10.160 -2.200 90) (layer "F.Fab") (effects (font (size 0.7 0.7) (thickness 0.1))))
 (pad "SDO" thru_hole circle (at 12.700 0.000) (size 1.6 1.6) (drill 1) (layers "*.Cu" "*.Mask"))
 (fp_text user "SDO" (at 12.700 -2.200 90) (layer "F.Fab") (effects (font (size 0.7 0.7) (thickness 0.1))))
+(model "${KIPRJMOD}/3dmodels/GY-BMP280.step" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))
 )

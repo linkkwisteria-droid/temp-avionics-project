@@ -38,4 +38,5 @@
 (fp_text user "BAT-" (at 5.080 3.580 0) (layer "F.Fab") (effects (font (size 0.7 0.7) (thickness 0.1))))
 (pad "BAT+" thru_hole circle (at 5.080 7.620) (size 1.6 1.6) (drill 1) (layers "*.Cu" "*.Mask"))
 (fp_text user "BAT+" (at 5.080 9.120 0) (layer "F.Fab") (effects (font (size 0.7 0.7) (thickness 0.1))))
+(model "${KIPRJMOD}/3dmodels/XIAO_Wio.step" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))
 )

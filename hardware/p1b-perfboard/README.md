@@ -8,6 +8,16 @@
 | 2 空中上層板 | GPS、LED、蜂鳴器 | [PDF](exports/p1b-upper-schematic.pdf) | [PDF](exports/p1b-upper-wiring.pdf) | [CSV](exports/p1b-upper-wiring.csv) |
 | 3 地面站板 | 主控與 LoRa、LED、蜂鳴器，由 USB 供電 | [PDF](exports/p1b-ground-schematic.pdf) | [PDF](exports/p1b-ground-wiring.pdf) | [CSV](exports/p1b-ground-wiring.csv) |
 
+## 3D 檢視
+
+用 KiCad 開 `.kicad_pcb`，按 `Alt+3`。
+
+| 主板 | 上層板 | 地面站板 |
+|---|---|---|
+| ![主板](exports/p1b-main-3d.png) | ![上層板](exports/p1b-upper-3d.png) | ![地面站板](exports/p1b-ground-3d.png) |
+
+模型由 [3dmodels/make_models.py](3dmodels/make_models.py) 產生，只表示外形與高度，**不是原廠檔案**。白色圓圈是洞洞板上沒用到的孔。
+
 ## 怎麼看接線圖
 
 - 每塊都是 4 × 6 cm、14 × 20 孔、孔距 2.54 mm 的雙面洞洞板。孔位用「欄字母 + 列數字」表示，例如 `G3`。
@@ -24,6 +34,8 @@
 | U3 | GY-BMP280-3.3 | 約 15 × 11.5 | VCC、GND、SCL、SDA、CSB、SDO | **待驗證** |
 | U4 | NEO-M8N 板（含陶瓷天線與 SMA） | 38.9 × 25.2，18 g | PPS、RXD、TXD、GND、VCC | 賣家圖片 |
 | U5 | microSD 3.3 V 小模組 | 約 18 × 18 | 3V3、CS、MOSI、SCK、MISO、GND | **待驗證** |
+
+U3 在主板上是**倒過來**放的（VCC 在右邊 L18），才不會碰到 IMU。
 
 **收到模組後，先對照板上印字，再焊排針。** 不同賣家的腳位順序可能不同，尤其是 U3：商品照片的正面沒有印字，左右放反會把電源接錯。
 
