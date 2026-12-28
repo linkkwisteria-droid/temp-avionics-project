@@ -1,62 +1,97 @@
-// 空中端韌體（最小版本）：用模擬資料定時送出遙測，還沒有接真實感測器。
+// 空中端韌體：讀感測器、判斷飛行階段、存 microSD、送出遙測。
 //
 // 這份程式沒有任何點火或開傘輸出，也不會接收無線指令。
+// 進入待發射只能由人用 USB 輸入 PAD，見 firmware/README.md。
 #include <Arduino.h>
+#include <string.h>
 
+#include "altitude_filter.h"
 #include "board_pins.h"
 #include "flight_config.h"
+#include "flight_log.h"
 #include "lora_link.h"
-#include "simulated_flight.h"
+#include "sensors.h"
 #include "state_machine.h"
 #include "telemetry_packet.h"
+#include "units.h"
 
 using namespace avionics;
 
 namespace {
 
-const uint32_t kStateStepMs = 20;
+const uint32_t kStepMs = 20;
 const uint32_t kTelemetryPeriodMs = 1000;
-const uint32_t kPadRequestAfterMs = 5000;  // 模擬有人按下「進入待發射」
 
 StateMachine stateMachine(assumedFlightConfig());
+AltitudeFilter altitudeFilter(0.2f, 0.02f);  // 假設值，要用實測資料調整
+sensors::Reading reading = {};
+float referencePa = 0.0f;
+bool padRequested = false;
 bool radioReady = false;
 uint16_t sequence = 0;
-uint32_t flightStartMs = 0;
 uint32_t lastStepMs = 0;
 uint32_t lastTelemetryMs = 0;
-SimulatedSample sample = {0.0f, 0.0f, 1.0f};
 
-void restartSimulatedFlight(uint32_t now) {
-  flightStartMs = now;
-  stateMachine.reset(now);
+bool onGround() { return stateMachine.state() < FlightState::Boost; }
+
+uint16_t readBatteryMv() {
+  // 兩顆 220k 分壓，量到的是電池電壓的一半。
+  return static_cast<uint16_t>(analogReadMilliVolts(pins::kBatterySense) * 2);
 }
 
-void stepStateMachine(uint32_t now) {
-  const uint32_t elapsed = now - flightStartMs;
-  sample = simulatedFlightAt(elapsed);
+void step(uint32_t now) {
+  const float dt = (now - lastStepMs) / 1000.0f;
+  lastStepMs = now;
+  reading = sensors::read(now);
+
+  if (reading.pressureValid) {
+    if (referencePa <= 0.0f) referencePa = reading.pressurePa;
+    // 在地面時讓基準慢慢跟著天氣走；一起飛就固定，否則會把爬升當成天氣變化。
+    // PAD 也不更新：起飛偵測需要一點時間，這段時間不能改基準。
+    if (stateMachine.state() < FlightState::Pad) {
+      referencePa += 0.01f * (reading.pressurePa - referencePa);
+    }
+    altitudeFilter.update(pressureToAltitudeM(reading.pressurePa, referencePa), dt);
+  }
+
   StateInputs in;
   in.timeMs = now;
-  in.accelValid = true;
-  in.accelG = sample.accelG;
-  in.altitudeValid = true;
-  in.altitudeM = sample.altitudeM;
-  in.selfTestOk = true;
-  in.padRequested = elapsed > kPadRequestAfterMs;
+  in.accelValid = reading.accelValid;
+  in.accelG = reading.accelG;
+  in.altitudeValid = reading.pressureValid;
+  in.altitudeM = altitudeFilter.altitudeM();
+  in.selfTestOk = reading.accelValid && reading.pressureValid && fabsf(reading.accelG) < 2.0f;
+  in.padRequested = padRequested;
+  const FlightState before = stateMachine.state();
   stateMachine.update(in);
+  if (stateMachine.state() != before) {
+    Serial.printf("# state %s\n", flightStateName(stateMachine.state()));
+  }
+  flight_log::write(now, stateMachine.state(), reading, altitudeFilter.altitudeM(),
+                    altitudeFilter.velocityMps(), sensors::gps(now), readBatteryMv());
 }
 
 void sendTelemetry(uint32_t now) {
-  TelemetryData data;
+  const sensors::GpsFix fix = sensors::gps(now);
+  TelemetryData data = {};
   data.sequence = sequence++;
   data.timeMs = now;
   data.state = stateMachine.state();
-  data.flags = kFlagSimulated | kFlagBatteryInvalid;
+  if (sensors::simulated()) data.flags |= kFlagSimulated;
+  if (!reading.pressureValid) data.flags |= kFlagAltitudeInvalid;
+  if (!reading.accelValid) data.flags |= kFlagAccelInvalid;
   if (stateMachine.selfTestFailed()) data.flags |= kFlagSelfTestFailed;
   if (stateMachine.timeoutOccurred()) data.flags |= kFlagStateTimeout;
-  data.altitudeM = sample.altitudeM;
-  data.velocityMps = sample.velocityMps;
-  data.accelG = sample.accelG;
-  data.batteryMv = 0;  // 還沒有量測電路
+  if (!fix.valid) data.flags |= kFlagGpsInvalid;
+  if (!flight_log::working()) data.flags |= kFlagLogFailed;
+  data.altitudeM = altitudeFilter.altitudeM();
+  data.velocityMps = altitudeFilter.velocityMps();
+  data.accelG = reading.accelG;
+  data.batteryMv = readBatteryMv();
+  if (data.batteryMv < 2500) data.flags |= kFlagBatteryInvalid;  // 只插 USB 或沒接分壓
+  data.latitudeE7 = fix.latitudeE7;
+  data.longitudeE7 = fix.longitudeE7;
+  data.satellites = fix.satellites;
 
   if (radioReady) {
     uint8_t packet[kPacketSize];
@@ -65,22 +100,62 @@ void sendTelemetry(uint32_t now) {
       Serial.printf("# lora send failed, code %d\n", lora_link::lastError());
     }
   }
-
   // 同時從 USB 印出，只有一塊板子也能練習。
-  char line[128];
-  if (formatTelemetryLine(data, false, 0.0f, 0.0f, line, sizeof(line)) > 0) {
-    Serial.println(line);
+  char line[160];
+  if (formatTelemetryLine(data, false, 0.0f, 0.0f, line, sizeof(line)) > 0) Serial.println(line);
+}
+
+// 只從 USB 讀指令。無線端沒有任何路徑會走到這裡。
+void serviceUsbCommands() {
+  static char buffer[16];
+  static size_t length = 0;
+  while (Serial.available() > 0) {
+    const char c = static_cast<char>(Serial.read());
+    if (c != '\n' && c != '\r') {
+      if (length < sizeof(buffer) - 1) buffer[length++] = c;
+      continue;
+    }
+    buffer[length] = '\0';
+    length = 0;
+    if (strcmp(buffer, "PAD") == 0) {
+      padRequested = true;
+      Serial.println("# pad requested");
+    } else if (strcmp(buffer, "RESET") == 0 && (onGround() || stateMachine.state() == FlightState::Landed)) {
+      padRequested = false;
+      stateMachine.reset(millis());
+      Serial.println("# state machine reset");
+    }
   }
+}
+
+// 蓋起外殼後靠聲音判斷：待發射每 3 秒短響一次；自檢失敗連續快響；落地長響方便尋找。
+void updateIndicators(uint32_t now) {
+  bool buzz = false;
+  if (stateMachine.selfTestFailed() && onGround()) {
+    buzz = (now % 300) < 100;
+  } else if (stateMachine.state() == FlightState::Pad) {
+    buzz = (now % 3000) < 60;
+  } else if (stateMachine.state() == FlightState::Landed) {
+    buzz = (now % 2000) < 700;
+  }
+  digitalWrite(pins::kBuzzer, buzz ? HIGH : LOW);
+  // 有在記錄才慢閃，沒有記錄就快閃。
+  const uint32_t period = flight_log::working() ? 1000 : 200;
+  digitalWrite(pins::kPanelLed, (now % period) < 50 ? HIGH : LOW);
 }
 
 }  // namespace
 
 void setup() {
+  digitalWrite(pins::kBuzzer, LOW);
+  pinMode(pins::kBuzzer, OUTPUT);
+  pinMode(pins::kPanelLed, OUTPUT);
   Serial.begin(115200);
   // 沒接電腦時不要卡在 USB 輸出：飛行中不會有人插著 USB。
   Serial.setTxTimeoutMs(0);
-  pinMode(pins::kStatusLed, OUTPUT);
-  digitalWrite(pins::kStatusLed, HIGH);  // HIGH = 熄滅
+
+  sensors::begin();
+  if (!flight_log::begin()) Serial.println("# microSD failed: not logging");
 
   const lora_link::BeginResult result = lora_link::begin();
   radioReady = result == lora_link::BeginResult::Ready;
@@ -89,24 +164,20 @@ void setup() {
   } else if (result == lora_link::BeginResult::Failed) {
     Serial.printf("# lora init failed, code %d\n", lora_link::lastError());
   }
-  restartSimulatedFlight(millis());
+  if (sensors::simulated()) padRequested = true;  // 模擬時不用等人輸入
+  stateMachine.reset(millis());
+  lastStepMs = millis();
 }
 
 void loop() {
   const uint32_t now = millis();
   lora_link::serviceSend();
-
-  if (now - flightStartMs >= kSimulatedFlightLengthMs) {
-    restartSimulatedFlight(now);  // 重複播放，方便開發
-  }
-  if (now - lastStepMs >= kStateStepMs) {
-    lastStepMs = now;
-    stepStateMachine(now);
-  }
+  sensors::serviceGps(now);
+  serviceUsbCommands();
+  if (now - lastStepMs >= kStepMs) step(now);
   if (now - lastTelemetryMs >= kTelemetryPeriodMs) {
     lastTelemetryMs = now;
     sendTelemetry(now);
   }
-  // 每秒閃一下，表示主程式還在跑。
-  digitalWrite(pins::kStatusLed, (now % 1000) < 50 ? LOW : HIGH);
+  updateIndicators(now);
 }

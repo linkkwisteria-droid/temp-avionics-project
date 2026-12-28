@@ -18,6 +18,19 @@ const int kLoraRfSwitch = 38;
 // 所以程式點亮 LED 時不要按那顆按鈕。
 const int kStatusLed = 21;
 
+// 以下是 P1b 空中主板與上層板。
+const int kBatterySense = 1;  // D0，分壓一半
+const int kBuzzer = 2;        // D1
+const int kSdCs = 3;          // D2
+const int kPanelLed = 4;      // D3，高電位才會亮
+const int kI2cSda = 5;        // D4
+const int kI2cScl = 6;        // D5
+const int kGpsTx = 43;        // D6，MCU 送出，接 GPS 的 RXD
+const int kGpsRx = 44;        // D7，MCU 接收，接 GPS 的 TXD
+
+// 地面 LoRa 板用同一支 D6 把資料送給控制板。
+const int kGroundUartTx = 43;
+
 // 這裡故意沒有點火腳位：腳位分配（Q03）與通道數（Q07）都還沒決定，
 // 而且點火相關程式必須先經過安全審查，見 SAFETY.md。
 
