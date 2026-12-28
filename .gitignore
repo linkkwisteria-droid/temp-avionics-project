@@ -5,6 +5,8 @@ build/
 # 密碼、金鑰與個人設定：絕對不要進 repo
 radio_local.h
 wifi_secrets.h
+ground_wifi.h
+camera_wifi.h
 *.key
 *.pem
 .env
@@ -17,6 +19,7 @@ __pycache__/
 
 # 地面站錄下的資料（要保存的測試資料請手動放進 docs/test-log/）
 ground-software/logs/
+ground-software/settings.json
 
 # 編輯器與系統
 .vscode/
