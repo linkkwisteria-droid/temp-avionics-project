@@ -1,5 +1,5 @@
 item,part_number,description,quantity,unit_price_ntd,source,status,notes
-MCU 與 LoRa 套件,待確認,XIAO ESP32S3 + Wio-SX1262 板對板接頭版,3,,https://wiki.seeedstudio.com/wio_sx1262_with_xiao_esp32s3_kit/,暫定,D01 寫空中與地面各一套；年度計畫預算為兩套空中加一套地面，故列 3，待確認
+MCU 與 LoRa 套件,待確認,XIAO ESP32S3 + Wio-SX1262 板對板接頭版,3,,https://wiki.seeedstudio.com/wio_sx1262_with_xiao_esp32s3_kit/,暫定,D01 寫空中與地面各一套；年度計畫預算為兩套空中加一套地面，故列 3，待確認；台灣可買 https://www.icshop.com.tw/products/368030801002
 IMU,LSM6DSO32（模組參考：Adafruit 4692）,±32 g 加速度計與陀螺儀模組,2,,https://www.adafruit.com/product/4692,暫定,D05；量程是否足夠待 Q02
 氣壓計,BMP390（模組參考：Adafruit 4816）,氣壓高度計模組,2,,https://www.adafruit.com/product/4816,暫定,D05；先選 BMP390，MS5611 為備選
 氣壓計（P1b）,GY-BMP280-3.3,BMP280 模組，只能接 3.3 V,2,15,https://shopee.tw/product/405745673/12763534688,暫定,P1b 洞洞板 U3；腳位順序待驗證；價格為 2026-12-29
@@ -14,7 +14,7 @@ microSD 卡,待確認,工業級或高耐用型，容量 32 GB 以下,2,,,暫定,
 雙面洞洞板,4 × 6 cm,14 × 20 孔，1.6 mm 厚,6,,https://shopee.tw/product/405745673/11211450268,暫定,P1b 三塊加三塊備用；規格要選 4 × 6
 主電池,待確認,1S 鋰電池 500 mAh,2,,,暫定,D09
 總開關與保險開關,待確認,兩者分開；保險開關須實體切斷點火電路,2,,,待決,D10；選型須經安全審查
-蜂鳴器,待確認,3 V 有源蜂鳴器，電流小於 30 mA,2,,,暫定,D16
+蜂鳴器,待確認,3 V 有源蜂鳴器，電流小於 30 mA,2,,,暫定,D16；P1b 板子配合 12 × 9.5 mm 的尺寸
 NPN 電晶體,2N3904,驅動蜂鳴器,2,,,暫定,P1a 接線圖 Q1
 電阻,220k ×2、330 ×1、1k ×1、10k ×1,每套一組,2,,,暫定,P1a 接線圖 R1、R2、R5–R7；P1b 每套再加 10k ×1（R3）
 電容,100 nF ×1、10 uF ×1,每套一組,2,,,暫定,P1a 接線圖 C1、C2

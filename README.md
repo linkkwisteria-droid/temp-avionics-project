@@ -120,7 +120,7 @@ stateDiagram-v2
 | 地面韌體 | 能編譯，收 LoRa 後從 USB 印出 | 實機收發，要等 Q08 |
 | 電腦端程式 | 可顯示、存檔、重播 | 斷訊警示、圖表 |
 | 飛行模擬 | 可產生帶雜訊的測試資料 | 換成真實的推力與重量 |
-| 電路 | P1a 麵包板接線圖、[P1b 三塊洞洞板](hardware/p1b-perfboard/README.md)原理圖與雙面接線（草稿） | 買零件、核對腳位、接實物 |
+| 電路 | P1a 麵包板接線圖、[P1b 三塊洞洞板](hardware/p1b-perfboard/README.md)原理圖與雙面接線（草稿） | 依[採購清單](docs/shopping-list.md)買零件、核對腳位、接實物 |
 | LoRa 法規 | 已對照 NCC 現行規範，寫成草稿 | 由另一人核對，並詢問 NCC |
 | 開傘介面 | **沒有** | 先決定腳位與通道數，再通過安全審查 |
 | 外殼 | [P1b 航電架](mechanical/p1b-enclosure/README.md)草稿（用箭身當外筒），可調尺寸 | 量實物、確認航電艙長度、試印 |
