@@ -50,7 +50,7 @@
 ## I-03 查證台灣 LoRa 頻段與功率規定（Q08）
 通訊與地面站｜★★｜`decision`
 
-已有查證草稿：[lora-regulations.md](lora-regulations.md)。從第 6 節「還要做的事」接著做。
+已有查證草稿：[lora-regulations.md](lora-regulations.md)。從第 7 節「還要做的事」接著做。
 
 **完成條件**
 - [ ] 找到 NCC **現行**規定的官方文件，附連結、條號、版本日期
