@@ -4,8 +4,8 @@
 namespace avionics {
 
 // !!! 全部是開發用的「假設值」，不可用於真實飛行 !!!
-// UNO12 推力曲線（Q01）與火箭重量、最大加速度（Q02）都還沒有資料。
-// 收到資料後，用模擬重新決定每個數字，並在 PR 寫明依據。
+// UNO12 的推力曲線已經放進 simulation/，用這組門檻可以走完整趟模擬飛行，
+// 但最高點會晚約 1.4 秒才判定。建議的新數字在 docs/design-decisions.md，等團隊確認再改。
 inline StateMachineConfig assumedFlightConfig() {
   StateMachineConfig c;
   c.selfTestHoldMs = 500;

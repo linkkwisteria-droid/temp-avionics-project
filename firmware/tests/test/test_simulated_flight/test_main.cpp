@@ -4,6 +4,7 @@
 #include <string.h>
 #include <unity.h>
 
+#include "altitude_filter.h"
 #include "flight_config.h"
 #include "state_machine.h"
 
@@ -24,6 +25,7 @@ void test_noisy_flight() {
   TEST_ASSERT_NOT_NULL_MESSAGE(f, "run: python simulation/flight_sim.py");
 
   StateMachine sm(assumedFlightConfig());
+  AltitudeFilter filter(0.2f, 0.02f);  // 和空中韌體相同，才測得到濾波造成的延遲
   uint32_t detectedMs[kFlightStateCount] = {0};
   uint32_t truthMs[kFlightStateCount] = {0};
   bool truthSeen[kFlightStateCount] = {false};
@@ -49,7 +51,8 @@ void test_noisy_flight() {
     in.accelValid = true;
     in.accelG = accel;
     in.altitudeValid = true;
-    in.altitudeM = altitude;
+    filter.update(altitude, 0.02f);
+    in.altitudeM = filter.altitudeM();
     in.selfTestOk = true;
     in.padRequested = true;
     const uint8_t state = static_cast<uint8_t>(sm.update(in));

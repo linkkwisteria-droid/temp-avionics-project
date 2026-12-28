@@ -6,9 +6,9 @@ namespace avionics {
 
 SimulatedSample simulatedFlightAt(uint32_t elapsedMs) {
   const float padS = 15.0f;
-  const float boostS = 1.5f;
-  const float boostAccel = 60.0f;   // m/s^2，已扣掉重力
-  const float descentSpeed = 8.0f;  // m/s
+  const float boostS = 0.8f;
+  const float boostAccel = 33.0f;   // m/s^2，已扣掉重力；接近 UNO12 小火箭的平均值
+  const float descentSpeed = 11.0f; // m/s
 
   const float burnoutV = boostAccel * boostS;
   const float burnoutH = 0.5f * boostAccel * boostS * boostS;
