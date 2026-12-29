@@ -1,5 +1,5 @@
 (footprint "SOT23_Adapter" (version 20241229) (generator "ncku_isp") (layer "F.Cu")
-(descr "AO3400A on a SOT-23 to 3-pin adapter, 1 gate, 2 source, 3 drain. Check the adapter with a meter")
+(descr "SOT-23 MOSFET on a SOT-23 to 3-pin adapter, 1 gate, 2 source, 3 drain. Check the adapter with a meter")
 (attr through_hole)
 (property "Reference" "REF**" (at 2.550 -2.350 0) (layer "F.Fab") (effects (font (size 1 1) (thickness 0.15))))
 (property "Value" "SOT23_Adapter" (at 2.550 -0.550 0) (layer "F.Fab") (hide yes) (effects (font (size 0.8 0.8) (thickness 0.12))))

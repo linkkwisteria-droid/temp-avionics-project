@@ -1,40 +1,39 @@
 # P1b 洞洞板（草稿）
 
-七塊雙面洞洞板的原理圖、擺放與接線。空中四塊是 rev 0.4，其他是 rev 0.3。**主板的回收電源與回收板屬於點火相關電路，只准接 LED、燈泡或沒有負載的伺服馬達。全部尚未經實機驗證，通過 P1b 測試與審查前不可上箭。**
+六塊雙面洞洞板的原理圖、擺放與接線（控制板 rev 0.3，其他 rev 0.5）。**主板的回收電源與任務板屬於點火相關電路，只准接 LED、燈泡或沒有負載的伺服馬達。全部尚未經實機驗證，通過 P1b 測試與審查前不可上箭。**
 
 | 板子 | 內容 | 原理圖 | 接線圖 | 接線表 |
 |---|---|---|---|---|
-| 1 空中主板 | 主控與 LoRa（背面）、microSD、兩顆電池與充電、LED、蜂鳴器 | [PDF](exports/p1b-main-schematic.pdf) | [PDF](exports/p1b-main-wiring.pdf) | [CSV](exports/p1b-main-wiring.csv) |
-| 2 通用回收板 | 偵測輸入、NMOS、伺服馬達。插在主板上，可更換。見[說明](../../docs/recovery-interface.md) | [PDF](exports/p1b-recovery-schematic.pdf) | [PDF](exports/p1b-recovery-wiring.pdf) | [CSV](exports/p1b-recovery-wiring.csv) |
-| 3 水平感測板 | IMU（晶片在正中央）、氣壓計、選配磁力計。直徑 48 mm | [PDF](exports/p1b-sensor-schematic.pdf) | [PDF](exports/p1b-sensor-wiring.pdf) | [CSV](exports/p1b-sensor-wiring.csv) |
-| 4 水平 GPS 板 | BN-220，天線朝箭頭。直徑 48 mm | [PDF](exports/p1b-gps-schematic.pdf) | [PDF](exports/p1b-gps-wiring.pdf) | [CSV](exports/p1b-gps-wiring.csv) |
-| 5 地面 LoRa 板 | 主控與 LoRa、LED、蜂鳴器，由 J5 把資料送給控制板 | [PDF](exports/p1b-ground-schematic.pdf) | [PDF](exports/p1b-ground-wiring.pdf) | [CSV](exports/p1b-ground-wiring.csv) |
-| 6 地面控制板 | ESP32-S3-DevKitC-1U、搖桿、按鈕、OLED、舵機、蜂鳴器 | [PDF](exports/p1b-control-schematic.pdf) | [PDF](exports/p1b-control-wiring.pdf) | [CSV](exports/p1b-control-wiring.csv) |
-| 7 錄影酬載板 | XIAO ESP32S3 Sense、電池輸入、狀態燈 | [PDF](exports/p1b-camera-schematic.pdf) | [PDF](exports/p1b-camera-wiring.pdf) | [CSV](exports/p1b-camera-wiring.csv) |
+| 1 空中主板 | Heltec V3（背面）、microSD、回收電池充電、LED、蜂鳴器 | [PDF](exports/p1b-main-schematic.pdf) | [PDF](exports/p1b-main-wiring.pdf) | [CSV](exports/p1b-main-wiring.csv) |
+| 2 通用任務板 | 偵測輸入、NMOS、伺服馬達、酬載電源與 UART。插在主板上，可更換。見[說明](../../docs/recovery-interface.md) | [PDF](exports/p1b-mission-schematic.pdf) | [PDF](exports/p1b-mission-wiring.pdf) | [CSV](exports/p1b-mission-wiring.csv) |
+| 3 水平感測板 | IMU（晶片在正中央）、氣壓計。正八角形，對邊 44 mm | [PDF](exports/p1b-sensor-schematic.pdf) | [PDF](exports/p1b-sensor-wiring.pdf) | [CSV](exports/p1b-sensor-wiring.csv) |
+| 4 水平 GPS 板 | BN-220（天線朝箭頭）、選配磁力計。正八角形，對邊 44 mm | [PDF](exports/p1b-gps-schematic.pdf) | [PDF](exports/p1b-gps-wiring.pdf) | [CSV](exports/p1b-gps-wiring.csv) |
+| 5 地面控制板 | ESP32-S3-DevKitC-1U、搖桿、按鈕、OLED、舵機、蜂鳴器 | [PDF](exports/p1b-control-schematic.pdf) | [PDF](exports/p1b-control-wiring.pdf) | [CSV](exports/p1b-control-wiring.csv) |
+| 6 錄影酬載板 | XIAO ESP32S3 Sense、從任務板供電、狀態燈 | [PDF](exports/p1b-camera-schematic.pdf) | [PDF](exports/p1b-camera-wiring.pdf) | [CSV](exports/p1b-camera-wiring.csv) |
+
+**地面 LoRa 板不用做**：直接用一塊 Heltec V3，接三條線到控制板。
 
 ## 3D 檢視
 
 用 KiCad 開 `.kicad_pcb`，按 `Alt+3`。
 
-| 主板（正面，朝回收板） | 主板（背面，朝箭身） | 回收板 |
+| 主板（正面，朝任務板） | 主板（背面，朝箭身） | 任務板 |
 |---|---|---|
-| ![主板正面](exports/p1b-main-3d.png) | ![主板背面](exports/p1b-main-3d-back.png) | ![回收板](exports/p1b-recovery-3d.png) |
+| ![主板正面](exports/p1b-main-3d.png) | ![主板背面](exports/p1b-main-3d-back.png) | ![任務板](exports/p1b-mission-3d.png) |
 
-主控（XIAO）在**背面**，它的 USB 朝板邊，沒有東西擋住。正面蜂鳴器旁邊的 USB 頭是充電模組 U6 自帶的，**用不到**，充電一律插 XIAO 的 USB。
+Heltec 在**背面**，它的 USB 朝板邊，沒有東西擋住。正面的 USB 頭是充電模組 U6 自帶的，**用不到**，充電一律插 Heltec 的 USB。
 
-| 感測板 | GPS 板 | 地面 LoRa 板 |
+| 感測板 | GPS 板 | 錄影酬載板 |
 |---|---|---|
-| ![感測板](exports/p1b-sensor-3d.png) | ![GPS 板](exports/p1b-gps-3d.png) | ![地面 LoRa 板](exports/p1b-ground-3d.png) |
+| ![感測板](exports/p1b-sensor-3d.png) | ![GPS 板](exports/p1b-gps-3d.png) | ![錄影酬載板](exports/p1b-camera-3d.png) |
 
-| 地面控制板 | 錄影酬載板 |
-|---|---|
-| ![控制板](exports/p1b-control-3d.png) | ![錄影酬載板](exports/p1b-camera-3d.png) |
+![控制板](exports/p1b-control-3d.png)
 
 模型由 [3dmodels/make_models.py](3dmodels/make_models.py) 產生，只表示外形與高度，**不是原廠檔案**。白色圓圈是洞洞板上沒用到的孔。
 
 ## 怎麼看接線圖
 
-- 控制板是 **7 × 9 cm**，感測板與 GPS 板是裁成直徑 48 mm 的圓板，其他都是 4 × 6 cm、14 × 20 孔。孔距都是 2.54 mm，雙面。孔位用「欄字母 + 列數字」表示，例如 `G3`。
+- 控制板是 **7 × 9 cm**，感測板與 GPS 板裁成對邊 44 mm 的正八角形，其他都是 4 × 6 cm、14 × 20 孔。孔距都是 2.54 mm，雙面。孔位用「欄字母 + 列數字」表示，例如 `G3`。
 - PDF 第 1 頁是兩面合併，第 2 頁只有正面，第 3 頁是**翻到背面時看到的樣子**（文字會左右相反）。
 - 紅線走正面，藍線走背面。粗線是電源與地。線要用**有絕緣皮的細線**（例如 AWG30），因為線會經過沒用到的孔。
 - 接線表同一列的孔都接在一起。`via` 表示線從這個孔穿到另一面。
@@ -43,15 +42,16 @@
 
 | 代號 | 模組 | 尺寸 mm | 腳位順序（正面，左到右） | 尺寸來源 |
 |---|---|---|---|---|
-| U1 | XIAO ESP32S3 Plus + Wio-SX1262（B2B 版） | 21 × 17.8 | 左 D0–D6，右 5V、GND、3V3、D10–D7（USB 朝上）；D16–D19 與 BAT 在背面 | [Seeed](https://wiki.seeedstudio.com/xiao_esp32s3_getting_started/) |
+| U1（主板） | Heltec WiFi LoRa 32 V3 | 50.2 × 25.5 × 10.2 | 兩排各 18 支，排距 22.86。依板上印的 GPIO 編號 | [Heltec](https://heltec.org/project/wifi-lora-32-v3/) |
 | U2 | LSM6DSO32（Adafruit 4692） | 25.4 × 17.8 | VIN、3Vo、GND、SCL、SDA、DO、CS、I1、I2 | [Adafruit](https://www.adafruit.com/product/4692) |
 | U3 | GY-BMP280-3.3 | 約 15 × 11.5 | VCC、GND、SCL、SDA、CSB、SDO | **待驗證** |
 | U4 | BN-220 | 22 × 20 × 6，5.3 g | GND、TX、RX、VCC | 賣家資料，**待驗證** |
 | U5 | microSD 3.3 V 小模組 | 約 18 × 18 | 3V3、CS、MOSI、SCK、MISO、GND | **待驗證** |
 | U6 | TP4056 含保護 | 約 28 × 17 | IN+、IN−；OUT+、B+、B−、OUT− | **待驗證** |
-| U7 | 磁力計（選配） | 13.5 × 13.5 以內 | VCC、GND、SCL、SDA、DRDY | 各賣家不同，**待驗證** |
+| U7 | 磁力計（選配，在 GPS 板） | 13.5 × 11 以內 | VCC、GND、SCL、SDA、DRDY | 各賣家不同，**待驗證** |
 | U8 | Pololu U3V16F5 | 13.1 × 8.1 | VOUT、GND、VIN | [Pololu](https://www.pololu.com/product/4941)；順序**待驗證** |
 | Q2 | AO3400A 加 SOT-23 轉接板 | – | G、S、D | [AOS](https://www.aosmd.com/res/datasheets/AO3400A.pdf)；轉接板順序**待驗證** |
+| Q3 | AO3401A 加 SOT-23 轉接板 | – | G、S、D | [AOS](https://aosmd.com/sites/default/files/res/data_sheets/AO3401A.pdf)。**和 Q2 外觀一樣，不可裝反** |
 | U1（控制板） | ESP32-S3-DevKitC-1U-N8R8 | 腳位兩排，每排 22 支 | 依板上印的 GPIO 編號 | [Espressif](https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32s3/esp32-s3-devkitc-1/index.html)；排距**收到後要量** |
 | U1（酬載板） | XIAO ESP32S3 Sense | 21 × 17.8 | 和 XIAO ESP32S3 相同 | [Seeed](https://wiki.seeedstudio.com/xiao_esp32s3_getting_started/) |
 
@@ -72,28 +72,48 @@
 - 平常由電腦 USB 供電給主控，**舵機電源另外從 J6 輸入 5 V、至少 2 A**。
 - **JP1 跳線帽只在不接電腦時插上**，讓 J6 也供電給主控與 LoRa 板。
 - 搖桿的 VCC 接 3V3。接 5 V 會超過主控輸入腳的上限。
-- J7 接 LoRa 板的 J5：1 是 5 V、2 是 GND、3 是資料。
+- J7 接地面 Heltec：1 接 5V、2 接 GND、3 接 GPIO47。
 
 ## 上箭用的組裝方式
 
 ```
-箭頭 ↑   GPS 板（水平，天線朝上）
+箭頭 ↑   GPS 板（水平，天線朝上，旁邊是選配磁力計）
          感測板（水平，IMU 在正中央，旁邊是氣壓計）
-         ┌ 主電池 ┐
-  XIAO → │ 主板 ││ 回收板 │ ← 小電池
-箭尾 ↓   開關、USB、LoRa 天線座（正中央，天線朝下）
+         ═ 主電池（橫放，下面墊泡棉）
+ Heltec→ │ 主板 ││ 任務板 │ ← 回收小電池
+箭尾 ↓   開關、USB、LoRa 天線座（天線朝下）
 ```
 
-1. 模組**直接焊死**。只有回收板用排針排母，再用四角螺絲鎖住，因為只靠排針會震鬆。
-2. 主板與回收板面對面，相距 11 mm，整疊置中。**XIAO 與電阻焊在主板背面**（圖上文字左右相反的零件），也就是朝箭身的外側。
-3. 兩板之間的零件不可高於 9.5 mm。電池線與開關線從兩板之間拉出。
-4. XIAO 背面的 BAT+、BAT− 與 D16–D19 用短線接到旁邊的孔。**接錯會燒板子，通電前用電表量。**
-5. 主板 USB 朝箭尾，J3 朝箭頭。感測板的 J6 和主板 J3 都是 1 腳對 1 腳。
-6. IMU 模組的中心要對準圓板中心。元件面朝箭頭。
-7. LoRa 天線座在 Wio-SX1262 **遠離 USB 的那一端**，所以同軸線要往回折、從模組上方走到箭尾。
-8. J11 第 7 孔堵住、J12 第 7 腳剪掉，防止回收板插反。
-9. U6 的電流設定電阻先換成 10k 再焊。
-10. 測試通過後塗三防漆，避開氣壓計的孔、microSD 與接頭。
+1. 模組**直接焊死**。只有任務板用排針排母，再用四角螺絲鎖住，因為只靠排針會震鬆。
+2. 主板與任務板面對面，相距 11 mm，整疊置中。**Heltec 與電阻焊在主板背面**（圖上文字左右相反的零件），也就是朝箭身的外側。
+3. **Heltec 底面有電池座，要墊高 5 mm** 再焊排針。先把 J4 的線插上電池座，焊好後就插不進去了。
+4. 兩板之間的零件不可高於 9.5 mm。電池線與開關線從兩板之間拉出。
+5. **Heltec 電池座的極性，通電前用電表量。** 接錯會燒板子。
+6. 主板 USB 朝箭尾，J3 朝箭頭。感測板的 J6 和主板 J3、GPS 板的 J9 和感測板 J7，都是 1 腳對 1 腳。
+7. IMU 模組的中心要對準板子中心。元件面朝箭頭。
+8. LoRa 天線座在 Heltec 的 USB 端附近，同軸線直接往箭尾走。
+9. J11 第 7 孔堵住、J12 第 7 腳剪掉，防止任務板插反。
+10. U6 的電流設定電阻先換成 10k 再焊。
+11. 八角板的八個邊和箭身之間有空隙，回收線與酬載線從那裡往上拉。
+12. 測試通過後塗三防漆，避開氣壓計的孔、microSD 與接頭。
+
+## 怎麼減少互相干擾
+
+磁力計怕電流與磁鐵，GPS 怕被遮住與雜訊，LoRa 天線怕旁邊有金屬。做法是**拉開距離**：GPS 與磁力計在最上面，電池與開關在下面，LoRa 天線從最下面朝下。
+
+| 兩者 | 模型上的距離 | 建議 | |
+|---|---|---|---|
+| GPS 天線 ↔ LoRa 天線座 | 約 11 cm | 10 cm | 符合 |
+| 磁力計 ↔ LoRa 天線座 | 約 11 cm | 5 cm | 符合 |
+| 磁力計 ↔ 蜂鳴器（有磁鐵）、任務板大電流線 | 約 5 cm 以上 | 5 cm | 勉強 |
+| 磁力計 ↔ 主電池 | 約 3 cm（原本約 1.5 cm） | 5 cm | **不足** |
+| 磁力計 ↔ GPS 模組 | 不到 1 cm | 3 cm | **不足**，但這是固定的影響，可以校正 |
+
+- 電池、伺服馬達、電磁鐵的正負線**絞在一起走**，磁場會互相抵消。不要從磁力計旁邊經過。
+- 固定不變的磁鐵與鐵件可以用校正消除，**隨時變動的電流不行**。要整組裝好、裝進箭身後再校正。
+- 磁力計旁用黃銅柱與尼龍螺絲，不用鋼螺絲。
+- 想再拉遠，可把 GPS 板的銅柱從 15 mm 換成 35 mm，全長也會多 2 cm。
+- 沒辦法做到完全不干擾。**磁力計只做記錄，不用來判斷飛行或開傘**；不需要方位的任務就不要裝。
 
 ## 焊接順序
 
@@ -104,8 +124,8 @@
 
 ## 已知風險
 
-- LoRa 與 microSD 共用 SPI。有些 microSD 卡在取消選取後仍占用 MISO，會讓 LoRa 讀到錯誤資料，要實測。
-- D2 是開機設定腳位，這裡用來當 microSD 的片選，並加 10 kΩ 上拉。韌體已支援 microSD，但還沒在實機上驗證。
+- microSD 和任務板共用 SPI，LoRa 則是獨立的。部分記憶卡會占住 MISO，任務板要用 SPI 時一定要實測。
+- 酬載和航電共用主電池。酬載短路時主控會不會重開機，要實測。
 - 主板走線很密（約 200 段），新手容易接錯。每條線焊完就量導通。
 - 天線旁邊有電池與充電板，LoRa 與 GPS 的效果要實測。
 - 4 × 6 cm 板的四個角落孔位置是估計值，量過再鑽孔或列印外殼。

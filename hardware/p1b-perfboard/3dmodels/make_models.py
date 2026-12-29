@@ -84,6 +84,25 @@ def xiao():
     )
 
 
+def heltec():
+    """Heltec WiFi LoRa 32 V3。尺寸取自規格書第 14 頁；底面有電池座，所以墊高 5 mm。"""
+    z0, z1 = 5.0, 6.6
+    cx = 4.5 * G
+    y1, y0 = 2.75, -47.45
+    rows = [(x, -i * G) for x in (0, 9 * G) for i in range(18)]
+    save(
+        "Heltec_V3",
+        (box(-1.2, -44.4, 0, 1.2, 1.2, z0).union(box(9 * G - 1.2, -44.4, 0, 9 * G + 1.2, 1.2, z0)), "black"),
+        (pins(rows, z1 + 0.8), "gold"),
+        (box(cx - 12.75, -45.1, z0, cx + 12.75, y1, z1).union(box(cx - 6, y0, z0, cx + 6, -45.0, z1)), "pcb_black"),
+        (box(cx - 4.5, y1 - 7.0, z1, cx + 4.5, y1 + 0.7, z1 + 3.2), "silver"),  # USB-C
+        (box(cx - 3.0, y1 - 6.0, 1.4, cx + 3.0, y1 - 2.7, z0), "white"),  # 底面的電池座
+        (box(cx - 9.3, -45.1, z1, cx + 9.3, -11.9, z1 + 4.9), "white"),
+        (box(cx - 9.0, -42.2, z1 + 4.9, cx + 9.0, -14.9, z1 + 5.0), "black"),  # 螢幕
+        (cyl(cx + 6.5, -10.0, 1.3, z1, z1 + 1.3), "gold"),  # LoRa 的 IPEX 座，在 USB 端
+    )
+
+
 def devkit():
     """ESP32-S3-DevKitC-1U 插在兩排排母上。板長是估計值。"""
     left = [(0, -i * G) for i in range(22)]
@@ -123,10 +142,10 @@ def sense():
 
 
 def stack_parts():
-    """水平板、回收板與板間接頭。"""
+    """水平板、任務板與板間接頭。"""
     # BN-220 用雙面膠貼在板子中央，四條線焊到 1 到 4 腳
-    save("BN-220", (box(-5.92, 9.05, 0.5, 16.08, 29.05, 3.0), "pcb_black"), (box(-3.9, 10.0, 3.0, 14.1, 28.0, 7.0), "ceramic"),
-         *[(cyl(i * G, 0, 0.5, 0, 2.0).union(box(i * G - 0.4, 0, 1.2, i * G + 0.4, 9.1, 2.0)), c)
+    save("BN-220", (box(-4.92, 3.35, 0.5, 15.08, 25.35, 3.0), "pcb_black"), (box(-3.92, 5.35, 3.0, 14.08, 23.35, 7.0), "ceramic"),
+         *[(cyl(i * G, 0, 0.5, 0, 2.0).union(box(i * G - 0.4, 0, 1.2, i * G + 0.4, 3.4, 2.0)), c)
            for i, c in enumerate(["black", "green", "white", "red"])])
     save("TP4056", (box(-2.3, -26.6, 3.0, 15.0, 1.2, 4.6), "blue"), (box(1.9, -5.5, 4.6, 10.8, 2.2, 7.8), "silver"),
          (box(4, -16, 4.6, 8.5, -12, 6.2), "black"),
@@ -136,6 +155,7 @@ def stack_parts():
     save("SOT23_Adapter", (strip(3), "black"), (pins(row(3), 4.9), "gold"), (box(-1.3, -1.3, SPACER, 6.4, 4.0, 4.1), "green"),
          (box(1.1, 1.3, 4.1, 4.0, 2.7, 5.2), "black"))
     save("JST_XH_3P", (box(-2.45, -2.4, 0, 7.53, 3.35, 7).cut(box(-1.65, -1.6, 1.5, 6.73, 2.5, 8)), "white"), (pins(row(3), 6), "gold"))
+    save("JST_XH_4P", (box(-2.45, -2.4, 0, 10.07, 3.35, 7).cut(box(-1.65, -1.6, 1.5, 9.27, 2.5, 8)), "white"), (pins(row(4), 6), "gold"))
     save("CP_D6.3_P2.54", (pins(row(2), 0.1), "silver"), (cyl(G / 2, 0, 3.15, 0, 11), "black"))
     for n in (4, 8):
         # 排母 8.5 mm 加排針塑膠座 2.5 mm，兩塊板相距 11 mm
@@ -159,8 +179,8 @@ def main():
                    (box(-1.6, 4.9, t, 2.8, 9.0, t + 2.9).union(box(17.5, 4.9, t, 21.9, 9.0, t + 2.9)), "white")],
     )
     breakout(
-        "Magnetometer", 5, -1.65, -1.25, 11.81, 12.2, "blue",
-        [(0.5, 10.0), (9.7, 10.0)], 1.2,
+        "Magnetometer", 5, -1.65, -1.1, 11.81, 9.9, "blue",
+        [(0.5, 8.0), (9.7, 8.0)], 1.2,
         lambda t: [(box(3.6, 4.5, t, 6.6, 7.5, t + 0.9), "black")],
     )
     breakout(
@@ -177,6 +197,7 @@ def main():
     for n in (3, 4):
         save(f"Header_1x{n:02d}", (strip(n), "black"), (pins(row(n), 8.5), "gold"))
     devkit()
+    heltec()
     sense()
     save("CP_D10_P5.08", (pins([(0, 0), (2 * G, 0)], 0.1), "silver"), (cyl(G, 0, 5, 0, 12.5), "black"))
     diode = cq.Workplane("YZ").circle(1.35).extrude(5.2).translate((1.21, 0, 1.4))

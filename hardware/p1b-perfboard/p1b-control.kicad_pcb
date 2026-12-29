@@ -3107,7 +3107,7 @@
 				)
 			)
 		)
-		(property "Value" "到地面 LoRa 板 J5"
+		(property "Value" "到地面 Heltec（5V、GND、GPIO47）"
 			(at 2.54 0.8 0)
 			(layer "F.Fab")
 			(hide yes)

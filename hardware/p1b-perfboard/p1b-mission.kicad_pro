@@ -267,7 +267,7 @@
     "pinned_symbol_libs": []
   },
   "meta": {
-    "filename": "p1b-recovery.kicad_pro",
+    "filename": "p1b-mission.kicad_pro",
     "version": 3
   },
   "net_settings": {
@@ -316,8 +316,8 @@
     "legacy_lib_list": [],
     "top_level_sheets": [
       {
-        "filename": "p1b-recovery.kicad_sch",
-        "name": "p1b-recovery",
+        "filename": "p1b-mission.kicad_sch",
+        "name": "p1b-mission",
         "uuid": "00000000-0000-0000-0000-000000000000"
       }
     ]
