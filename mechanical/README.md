@@ -5,7 +5,6 @@
 | 位置 | 內容 | 狀態 |
 |---|---|---|
 | [avionics-capsule/](avionics-capsule/README.md) | **密封航電艙**，兩端有標準螺絲孔，可換竹筷座、串接卡榫等介面件 | 草稿，尚未列印 |
-| [p1b-enclosure/](p1b-enclosure/README.md) | P1b 航電架：左右側軌夾住主板與任務板、頭端兩片水平八角板，用箭身當外筒 | **已被密封艙取代，不要列印** |
 | [ground-case/](ground-case/README.md) | 地面站手提箱排列與面板 | 草稿，尚未加工 |
 | [brackets/](brackets/README.md) | 雲台天線轉接板、錄影酬載支架 | 草稿，尚未列印 |
 
@@ -18,4 +17,4 @@
 
 **還缺的資料**：航電艙可用長度（Q06）、線材出口位置（Q04）。
 
-每次改版都要秤重並更新 [weight-budget.csv](../docs/weight-budget.csv)。加上密封艙估計約 227 g，已超過 120 g 目標。
+每次改版都要秤重並更新 [weight-budget.csv](../docs/weight-budget.csv)。加上密封艙整套估計約 227 g，已超過 120 g 目標。
