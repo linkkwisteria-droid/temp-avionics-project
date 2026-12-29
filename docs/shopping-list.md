@@ -54,6 +54,8 @@ DigiKey 與 Adafruit 的價格與庫存來自搜尋結果，沒有在店家頁�
 | [0.96 吋 OLED，SSD1306 I2C](https://shopee.tw/search?keyword=0.96%20OLED%20SSD1306%20I2C%204P) | 1 | 52 | 腳位順序 GND、VCC、SCL、SDA |
 | [雙軸類比搖桿模組](https://shopee.tw/search?keyword=%E9%9B%99%E8%BB%B8%20%E6%90%96%E6%A1%BF%E6%A8%A1%E7%B5%84%20PS2) | 1 | 待查 | 接 3V3 |
 | [12 mm 自復位按鈕](https://shopee.tw/search?keyword=12mm%20%E8%87%AA%E5%BE%A9%E4%BD%8D%20%E6%8C%89%E9%88%95%E9%96%8B%E9%97%9C) | 5 | 待查 | 常開 |
+| 小按鈕 3 顆、16 mm 以上大按鈕 1 顆 | 1 組 | 待查 | 接地面 Heltec：左、右、確認與 GO / NO-GO。都要自復位、常開 |
+| 綠、紅 LED 與 330 Ω 電阻 | 各 1 | 待查 | GO / NO-GO 指示燈 |
 | [5 mm LED](https://shopee.tw/search?keyword=5mm%20LED%20%E7%B4%85%20%E7%B6%A0%20%E9%BB%83) | 3 | 待查 | 綠、藍或黃、紅各一 |
 | [7 × 9 cm 雙面洞洞板](https://shopee.tw/search?keyword=%E9%9B%99%E9%9D%A2%E6%B4%9E%E6%B4%9E%E6%9D%BF%207x9) | 2（1 備用） | 待查 | |
 | [1N5819 蕭特基二極體](https://shopee.tw/search?keyword=1N5819%20DO-41) | 1 包 | 待查 | D1、D2 |
