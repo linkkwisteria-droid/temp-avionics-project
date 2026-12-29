@@ -4,7 +4,7 @@
 
 | 位置 | 內容 | 狀態 |
 |---|---|---|
-| [p1b-enclosure/](p1b-enclosure/README.md) | P1b 航電架：左右側軌夾住主板與回收板、頭端兩片水平圓板，用箭身當外筒 | 草稿，尚未列印 |
+| [p1b-enclosure/](p1b-enclosure/README.md) | P1b 航電架：左右側軌夾住主板與任務板、頭端兩片水平八角板，用箭身當外筒 | 草稿，尚未列印 |
 | [ground-case/](ground-case/README.md) | 地面站手提箱排列與面板 | 草稿，尚未加工 |
 | [brackets/](brackets/README.md) | 雲台天線轉接板、錄影酬載支架 | 草稿，尚未列印 |
 

@@ -42,7 +42,7 @@ def radial(r, angle, z, r0, r1):
 
 
 # ---- 電路板座標轉成箭身座標 -------------------------------------------------
-# 主板與回收板方向相同：USB 端朝箭尾，正面都朝 +Y。主板正面對著回收板背面。
+# 主板與任務板方向相同：USB 端朝箭尾，正面都朝 +Y。主板正面對著任務板背面。
 
 
 def hole(col, row):
@@ -63,8 +63,10 @@ def rec_front(x0, x1, z0, z1, h):
 
 
 def disc(z):
-    x, y, r = p.WIRE_NOTCH
-    d = cyl(p.DISC_D / 2, z, z + p.DISC_T).cut(cyl(r, z - 1, z + 3, x, y))
+    a = p.DISC_FLAT / 2
+    c = a * math.tan(math.pi / 8)
+    pts = [(a, -c), (a, c), (c, a), (-c, a), (-a, c), (-a, -c), (-c, -a), (c, -a)]
+    d = cq.Workplane("XY").polyline(pts).close().extrude(p.DISC_T).translate((0, 0, z))
     for sx, sy in disc_holes():
         d = d.cut(cyl(p.CLEAR_M2 / 2, z - 1, z + 3, sx, sy))
     return d
@@ -77,39 +79,45 @@ def disc_holes():
 def components():
     """電子零件的佔用空間，只用來檢查干涉，不列印。"""
     z0, z1 = BOARD_Z, BOARD_Z + p.PCB_L
-    bx, bz = hole(1.5, 3)
+    bx, bz = hole(1, 3.5)
     mw, ml, mt = p.MAIN_BAT
     rw, rl, rt = p.REC_BAT
-    my, ry = OUT_Y + p.MAIN_TRAY_H + p.TRAY_T, OUT_Y + p.REC_TRAY_H + p.TRAY_T
+    ry = OUT_Y + p.REC_TRAY_H + p.TRAY_T
     top = SENSOR_Z + p.DISC_T
     out = {
         "main_pcb": box(-20, 20, -OUT_Y, -IN_Y, z0, z1),
-        "recovery_pcb": box(-20, 20, IN_Y, OUT_Y, z0, z1),
-        # 高度 = 排針座 2.5 + XIAO 1.2 + 接頭 3.9 + Wio 板與模組約 4.4
-        "xiao_wio": main_back(-7.65, 10.2, z0 + 1.6, z0 + 24.1, 12.0),
-        # LoRa 的 IPEX 座在遠離 USB 的一端。插頭轉向箭尾，同軸線平貼在模組上方往尾端走
-        "lora_coax": box(-5.2, -2.4, -OUT_Y - 13.8, -OUT_Y - 12.0, z0 - 2, z0 + 23.0),
-        "main_resistors": main_back(-15.3, -5.0, z0 + 27.4, z0 + 47.9, 3.0),
-        "microsd": main_front(1.1, 19.2, z0 + 5.0, z0 + 24.9, 7.0),
-        "sd_card": main_front(4.6, 15.6, z0 + 4.1, z0 + 5.0, 6.0),
+        "mission_pcb": box(-20, 20, IN_Y, OUT_Y, z0, z1),
+        # Heltec：墊高 5 mm（底面有 3.6 mm 高的電池座），螢幕朝外
+        "heltec": main_back(-10.2, 15.3, z0 + 3.1, z0 + 53.4, 6.6),
+        "heltec_oled": main_back(-6.8, 11.9, z0 + 17.7, z0 + 51.0, 11.6).cut(main_back(-20, 20, z0, z0 + 60, 6.6)),
+        "heltec_usb": main_back(-2.0, 7.1, z0 + 2.4, z0 + 10.0, 9.8).cut(main_back(-20, 20, z0, z0 + 60, 6.6)),
+        # LoRa 的 IPEX 座在靠 USB 的那一端，同軸線直接往尾端走
+        "lora_coax": main_back(-6.9, -3.1, z0 - 2, z0 + 15.0, 9.4).cut(main_back(-7.5, -2.5, z0 - 3, z0 + 16, 6.6)),
+        "main_resistors": main_back(-17.8, -12.7, z0 + 4.6, z0 + 48.0, 3.0),
+        "microsd": main_front(-4.0, 14.1, z0 + 5.0, z0 + 24.9, 7.0),
+        "sd_card": main_front(-0.5, 10.5, z0 + 4.1, z0 + 5.0, 6.0),
         "buzzer": cyl_y(6.0, -IN_Y, -IN_Y + 9.5, bx, bz),
         "charger": main_front(-18.9, -1.5, z0 + 25.0, z0 + 53.0, 7.8),
         "signal_socket": box(15.2, 17.8, -IN_Y, IN_Y, z0 + 35.1, z0 + 55.4),
         "power_socket": box(15.2, 17.8, -IN_Y, IN_Y, z0 + 24.9, z0 + 35.1),
-        "boost": rec_front(-12.9, -4.8, z0 + 32.5, z0 + 45.6, 4.1),
+        "payload_socket": box(15.2, 17.8, -IN_Y, IN_Y, z0 + 4.6, z0 + 24.9),
+        "boost": rec_front(-12.9, -4.8, z0 + 27.4, z0 + 40.5, 4.1),
         "servo_cap": cyl_y(3.15, OUT_Y, OUT_Y + 11, hole(6.5, 13)[0], hole(0, 13)[1]),
         "mosfet": rec_front(5.0, 12.7, z0 + 37.5, z0 + 42.8, 5.2),
         "output_jst": rec_front(3.9, 13.9, z0 + 48.2, z0 + 54.0, 7.0),
         "servo_pins": rec_front(-15.3, -7.6, z0 + 50.3, z0 + 52.9, 8.5),
-        "main_battery": box(-mw / 2, mw / 2, -my - mt, -my, z0 + p.MAIN_BAT_Z, z0 + p.MAIN_BAT_Z + ml),
+        "payload_jst": rec_front(-16.4, -3.9, z0 + 43.1, z0 + 48.9, 7.0),
+        # TO-92 與自復保險絲要折平，才放得進電池托盤底下
+        "payload_switch": rec_front(-17.7, 10.2, z0 + 8.4, z0 + 25.0, 5.5),
+        "main_battery": box(-mw / 2, mw / 2, -ml / 2, ml / 2, LENGTH - p.BAT_PAD - mt, LENGTH - p.BAT_PAD),
         "recovery_battery": box(-rw / 2, rw / 2, ry, ry + rt, z0 + p.REC_BAT_Z, z0 + p.REC_BAT_Z + rl),
         "sensor_pcb": disc(SENSOR_Z),
         "gps_pcb": disc(GPS_Z),
         # IMU 晶片在模組正中間，所以模組置中 = 晶片在箭身中心線上
         "imu": box(-12.7, 12.7, -8.89, 8.89, top, top + 6.5),
-        "gps": box(-11, 11, -10, 10, GPS_Z + p.DISC_T + 0.5, GPS_Z + p.DISC_T + 7.5),
+        "gps": box(-10, 10, -3, 19, GPS_Z + p.DISC_T + 0.5, GPS_Z + p.DISC_T + 7.5),
+        "magnetometer": box(-6.8, 6.8, -21.3, -10.3, GPS_Z + p.DISC_T + 0.5, GPS_Z + p.DISC_T + 5.5),
         "baro": box(-6.3, 8.8, -21.7, -10.1, top, top + 6.5),
-        "magnetometer": box(-6.7, 6.7, 9.3, 22.8, top, top + 6.5),
         # 尾端板內側的零件
         "antenna_jack": cyl(4.0, 0, 10, *p.ANT_POS),
         "main_switch": box(p.MAIN_SWITCH_POS[0] - 4, p.MAIN_SWITCH_POS[0] + 4, p.MAIN_SWITCH_POS[1] - 3, p.MAIN_SWITCH_POS[1] + 3, 0, 12),
@@ -135,7 +143,8 @@ def rail(side):
     for a, b in ((p.FIT, BOARD_Z + p.BOSS_L), (BOARD_Z + p.PCB_L - p.BOSS_L + 0.8, LENGTH - p.FIT)):
         r = r.union(box(p.BOSS_X, p.RAIL_X, -IN_Y, IN_Y, a, b))
     # 端部不需要整塊實心，挖掉裡面減重
-    r = r.cut(box(p.BOSS_X - 1, 18.6, -IN_Y - 1, IN_Y + 1, -1, BOARD_Z - 1.5))
+    for a, b in ((-1, BOARD_Z - 1.5), (BOARD_Z + p.PCB_L + 1.5, LENGTH + 1)):
+        r = r.cut(box(p.BOSS_X - 1, 18.6, -IN_Y - 1, IN_Y + 1, a, b))
     for z in corner_z():
         r = r.cut(cyl_y(p.PILOT_M2 / 2, -IN_Y - 1, IN_Y + 1, p.PCB_W / 2 - p.PCB_HOLE_INSET, z))
     for z0, z1 in ((-1, 9), (LENGTH - 9, LENGTH + 1)):
@@ -144,17 +153,17 @@ def rail(side):
 
 
 def tray(battery, height, z_off, zs):
-    """電池托盤。先以 +Y 方向建模。托盤與電路板的角落螺絲一起鎖。"""
+    """回收電池托盤，和任務板的角落螺絲一起鎖。"""
     w, length, _ = battery
     y0, y1 = OUT_Y + height, OUT_Y + height + p.TRAY_T
     z0 = BOARD_Z + z_off
     t = box(-w / 2, w / 2, y0, y1, z0, z0 + length)
     ends = [z - 2.4 for z in zs] + [z + 2.4 for z in zs]
     for side in (-1, 1):
-        a, b = sorted((side * min(w / 2 - 1, 15.6), side * 20))
+        a, b = sorted((side * min(w / 2 - 1, 15.6), side * 19.6))
         t = t.union(box(a, b, y0, y1, min(ends), max(ends + [min(ends) + 12])))
         for z in zs:
-            t = t.union(cyl_y(2.3, OUT_Y, y1, side * 18, z))
+            t = t.union(cyl_y(2.0, OUT_Y, y1, side * 18, z))
     for side in (-1, 1):
         for z in zs:
             t = t.cut(cyl_y(p.CLEAR_M2 / 2, OUT_Y - 1, y1 + 1, side * 18, z))
@@ -173,9 +182,13 @@ def end_plate(tail):
     for x in (-p.AXIAL_X, p.AXIAL_X):
         e = e.cut(cyl(p.CLEAR_M2 / 2, -5, 1, x, 0))
     if not tail:
-        e = e.cut(box(-12, 12, -10, 13, -5, 1))  # 中間開窗讓線通過
-        x, y, r = p.WIRE_NOTCH
-        e = e.cut(cyl(r, -5, 1, x, y))
+        # 主電池平貼在這片板子內側，用束帶穿過兩側的長孔綁住
+        for side in (-1, 1):
+            a, b = sorted((side * 15.6, side * 17.6))
+            e = e.cut(box(a, b, 7, 13, -5, 1))
+            a, b = sorted((side * 4.8, side * 9))
+            e = e.cut(box(a, b, 18.8, 22, -5, 1))  # 任務板的線
+        e = e.cut(box(-7, 7, -22, -18.8, -5, 1))  # 到感測板的焊線
         for x, y in disc_holes():
             e = e.cut(cyl(p.CLEAR_M2 / 2, -5, 1, x, y))
         return e.mirror("XY").translate((0, 0, LENGTH))
@@ -201,7 +214,6 @@ def build():
     return {
         "rail_left": rail(-1),
         "rail_right": rail(1),
-        "main_tray": tray(p.MAIN_BAT, p.MAIN_TRAY_H, p.MAIN_BAT_Z, corner_z()).mirror("XZ"),
         "recovery_tray": tray(p.REC_BAT, p.REC_TRAY_H, p.REC_BAT_Z, corner_z()[:1]),
         "tail_plate": end_plate(tail=True),
         "nose_plate": end_plate(tail=False),
