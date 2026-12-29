@@ -18,6 +18,10 @@ NCKU ISP 通用火箭航電。主要貢獻者是大一新生。
 - WiFi 密碼與金鑰不得進 repo，只提供 `*.example.h` 範例檔。
 - LoRa 頻率預設為 0（不發射）。Q08 有結論前不要改這個預設。
 
+## 文件
+- 這是示範專案，不會直接實作；教學文件在其他專案。
+- **同一類內容只寫在一份，不新增說明文件**：安全 `SAFETY.md`、操作 `docs/user-manual.md`、製造與測試 `docs/build-manual.md`、決策與待討論 `docs/design-decisions.md`、腳位與設計 `docs/interfaces.md`、專案簡介與時程 `README.md`（保持簡短）。
+
 ## 寫法
 - 說明用繁體中文，程式碼識別字與 commit 用英文。
 - 註解讓大一新生看得懂「為什麼」，不必逐行翻譯程式。

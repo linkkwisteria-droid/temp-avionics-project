@@ -2,7 +2,7 @@
 
 | 資料夾 | 內容 |
 |---|---|
-| `flight/` | 空中端。讀感測器、判斷階段、存 microSD、送遙測。預設沒有回收輸出，見[回收介面](../docs/recovery-interface.md) |
+| `flight/` | 空中端。讀感測器、判斷階段、存 microSD、送遙測。預設沒有回收輸出，見[回收介面](../docs/build-manual.md#4-任務板) |
 | `ground/` | 地面 LoRa 板（Heltec V3）。收 LoRa，顯示在螢幕、從 USB 印出，也送給控制板。四顆按鈕送 GO / NO-GO 與設定 |
 | `control/` | 地面控制板。雲台、面板、OLED、WiFi 熱點、圖傳轉送 |
 | `camera/` | 錄影酬載。錄到 microSD，可選擇用 WiFi 傳預覽 |
@@ -57,7 +57,7 @@ pio run -d firmware/flight -e flight -t upload      # 接上真實感測器
 5. 重新通電再做一次，這次在 15 秒內按 NO-GO，火箭要回到 `CONFIG`，而且不會起飛。
 6. 拔掉地面板天線**之前先斷電**。不可以沒接天線就發射。
 
-這只是低功率桌上測試。125 kHz 不可以加大功率，程式會拒絕編譯；要加大功率得先改成 500 kHz 並確認規定，見 [LoRa 規定](../docs/lora-regulations.md)。
+這只是低功率桌上測試。125 kHz 不可以加大功率，程式會拒絕編譯；要加大功率得先改成 500 kHz 並確認規定，見 [LoRa 規定](../docs/design-decisions.md#8-lora-規定q08-查證草稿)。
 
 ## 啟用 WiFi
 

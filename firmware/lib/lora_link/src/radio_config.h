@@ -20,7 +20,7 @@
 #endif
 
 // 編譯時就擋下明顯不對的設定。通過檢查不代表合法，天線增益與場地仍要由人確認。
-// 規定整理在 docs/lora-regulations.md。
+// 規定整理在 docs/design-decisions.md 第 8 節。
 #if LORA_BANDWIDTH_HZ != 125000 && LORA_BANDWIDTH_HZ != 500000
 #error "LORA_BANDWIDTH_HZ must be 125000 or 500000"
 #endif
