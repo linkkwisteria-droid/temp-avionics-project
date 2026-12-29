@@ -3,7 +3,7 @@
 | 資料夾 | 內容 |
 |---|---|
 | `flight/` | 空中端。讀感測器、判斷階段、存 microSD、送遙測。預設沒有回收輸出，見[回收介面](../docs/recovery-interface.md) |
-| `ground/` | 地面 LoRa 板（Heltec V3）。收 LoRa，顯示在螢幕、從 USB 印出，也送給控制板 |
+| `ground/` | 地面 LoRa 板（Heltec V3）。收 LoRa，顯示在螢幕、從 USB 印出，也送給控制板。四顆按鈕送 GO / NO-GO 與設定 |
 | `control/` | 地面控制板。雲台、面板、OLED、WiFi 熱點、圖傳轉送 |
 | `camera/` | 錄影酬載。錄到 microSD，可選擇用 WiFi 傳預覽 |
 | `lib/avionics_core/` | 不依賴硬體：封包、CRC、狀態機、單位換算 |
@@ -32,7 +32,7 @@ pio run -d firmware/flight -e simulated -t upload   # 不接感測器，用模�
 pio run -d firmware/flight -e flight -t upload      # 接上真實感測器
 ```
 
-真實版開機後停在 CONFIG。在序列埠監看視窗輸入 `PAD` 才會進入待發射，輸入 `RESET` 可以重來（飛行中無效）。`PAYLOAD ON`、`PAYLOAD OFF` 測試酬載電源，`QUALITY 數字` 設定錄影品質。這些指令都只能從 USB 輸入。
+真實版開機後停在 CONFIG。在序列埠監看視窗輸入 `PAD` 才會進入待發射，輸入 `RESET` 可以重來（飛行中無效）。`PAYLOAD ON`、`PAYLOAD OFF` 測試酬載電源，`QUALITY 數字` 設定錄影品質。這些是桌上測試用的 USB 指令。
 
 ## 啟用 LoRa
 
@@ -41,7 +41,8 @@ pio run -d firmware/flight -e flight -t upload      # 接上真實感測器
 1. 先確認通訊組已完成 Q08 查證。
 2. 複製 `lib/lora_link/src/radio_local.example.h`，改名為 `radio_local.h`。
 3. 填入頻率與功率。兩塊板子的頻率要相同。
-4. **先接好天線**，再重新編譯燒錄。
+4. 要用 GO / NO-GO 與無線設定，再填 `LORA_COMMAND_KEY`。兩塊板子的密碼要相同，每支火箭用不同的密碼。沒填就關閉這個功能。**這部分還沒通過安全審查。**
+5. **先接好天線**，再重新編譯燒錄。
 
 `radio_local.h` 不會進 repo。
 

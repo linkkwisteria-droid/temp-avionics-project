@@ -1,18 +1,22 @@
 // 空中端韌體：讀感測器、判斷飛行階段、存 microSD、送出遙測。
 //
-// 不會接收任何無線指令。預設編譯沒有回收輸出；只有放了 recovery_local.h 才會啟用，
+// 無線指令只有 GO、NO-GO 與幾項設定，只在 CONFIG 與 PAD 接收，起飛後就不再聽。
+// 沒有任何指令能直接打開回收輸出。沒有設定 LORA_COMMAND_KEY 時整個功能關閉。
+// 預設編譯沒有回收輸出；只有放了 recovery_local.h 才會啟用，
 // 而且目前只准接 LED、燈泡或沒有負載的伺服馬達，見 SAFETY.md。
-// 進入待發射只能由人用 USB 輸入 PAD，見 firmware/README.md。
 #include <Arduino.h>
+#include <Preferences.h>
 #include <string.h>
 
 #include "altitude_filter.h"
 #include "board_pins.h"
+#include "command_link.h"
 #include "flight_config.h"
 #include "flight_log.h"
 #include "lora_link.h"
 #include "payload_link.h"
 #include "payload_power.h"
+#include "radio_config.h"
 #include "recovery.h"
 #include "sensors.h"
 #include "state_machine.h"
@@ -35,6 +39,7 @@ PayloadPower payloadPower(60000);  // 落地後再開 60 秒（建議值，待�
 bool payloadOn = false;
 bool payloadTest = false;  // 地面檢查時用 USB 指令打開
 bool payloadSeen = false;
+bool qualityDue = false;  // 要把畫質設定送給相機
 uint32_t payloadSeenMs = 0;
 CameraStatus camera = {};
 LineReader payloadReader;
@@ -42,6 +47,16 @@ AltitudeFilter altitudeFilter(0.2f, 0.02f);  // 假設值，要用實測資料�
 sensors::Reading reading = {};
 float referencePa = 0.0f;
 bool padRequested = false;
+bool goOnce = false;  // 無線 GO 只試一次：這次沒進 PAD 就要重按，不會在之後突然進入
+
+const uint8_t kCommandKey[kSecretKeySize] = LORA_COMMAND_KEY;
+Preferences storage;
+RocketSettings settings = defaultRocketSettings();
+CommandReceiver* commands = nullptr;
+CommandResult lastResult = CommandResult::Applied;
+bool statusDue = false;
+uint32_t statusDueMs = 0;
+const uint32_t kStatusPeriodMs = 5000;
 bool radioReady = false;
 uint16_t sequence = 0;
 uint32_t lastStepMs = 0;
@@ -50,8 +65,8 @@ uint32_t lastTelemetryMs = 0;
 bool onGround() { return stateMachine.state() < FlightState::Boost; }
 
 uint32_t telemetryPeriodMs() {
-  return onGround() || stateMachine.state() == FlightState::Landed ? kGroundTelemetryMs
-                                                                  : kFlightTelemetryMs;
+  if (stateMachine.state() == FlightState::Landed) return kGroundTelemetryMs;
+  return onGround() ? settings.periodS * kGroundTelemetryMs : kFlightTelemetryMs;
 }
 
 // Heltec 板上的分壓平常是斷開的。V3.1 以前低電位打開，V3.2 改成高電位打開。
@@ -91,9 +106,10 @@ void step(uint32_t now) {
   in.altitudeValid = reading.pressureValid;
   in.altitudeM = altitudeFilter.altitudeM();
   in.selfTestOk = reading.accelValid && reading.pressureValid && fabsf(reading.accelG) < 2.0f;
-  in.padRequested = padRequested;
+  in.padRequested = padRequested || goOnce;
   const FlightState before = stateMachine.state();
   stateMachine.update(in);
+  goOnce = false;
   recovery::update(now, stateMachine);
   if (stateMachine.state() != before) {
     Serial.printf("# state %s\n", flightStateName(stateMachine.state()));
@@ -137,7 +153,100 @@ void sendTelemetry(uint32_t now) {
   if (formatTelemetryLine(data, false, 0.0f, 0.0f, line, sizeof(line)) > 0) Serial.println(line);
 }
 
-// 只從 USB 讀指令。無線端沒有任何路徑會走到這裡。
+// ---------------------------------------------------------------- 無線指令
+void beginCommands() {
+  // 開機次數存在晶片裡，每次加 1 當作 session，錄下來的舊指令在下次開機就失效。
+  uint32_t boots = 0;
+  if (storage.begin("avionics")) {
+    boots = storage.getULong("boots", 0) + 1;
+    if (storage.putULong("boots", boots) == 0) boots = 0;  // 存不進去就不開放無線指令
+    RocketSettings saved = settings;
+    saved.buzzer = storage.getBool("buzzer", saved.buzzer);
+    saved.camera = storage.getBool("camera", saved.camera);
+    saved.quality = storage.getUChar("quality", saved.quality);
+    saved.periodS = storage.getUChar("period", saved.periodS);
+    if (settingsValid(saved)) settings = saved;
+  }
+  static CommandReceiver receiver(kCommandKey, boots);
+  commands = &receiver;
+  Serial.printf("# radio commands %s\n", receiver.enabled() ? "on" : "off");
+}
+
+void saveSettings() {
+  storage.putBool("buzzer", settings.buzzer);
+  storage.putBool("camera", settings.camera);
+  storage.putUChar("quality", settings.quality);
+  storage.putUChar("period", settings.periodS);
+}
+
+// GO 的條件：感測器正常、記憶卡有在記錄、箭身直立不動。
+bool readyForGo() {
+  return reading.accelValid && reading.pressureValid && fabsf(reading.accelG - 1.0f) < 0.3f &&
+         flight_log::working();
+}
+
+void runCommand(const Command& command) {
+  lastResult = applyCommand(command, stateMachine.state(), readyForGo(), &settings);
+  if (lastResult == CommandResult::Applied) {
+    if (command.id == CommandId::Go) {
+      goOnce = true;
+    } else if (command.id == CommandId::NoGo) {
+      // 正在起飛時狀態機會拒絕，回報 WRONG STATE。
+      if (stateMachine.cancelPad(millis())) {
+        padRequested = false;
+        recovery::update(millis(), stateMachine);
+        Serial.println("# state CONFIG");
+      } else {
+        lastResult = CommandResult::WrongState;
+      }
+    } else if (command.id == CommandId::CameraTest) {
+      payloadTest = settings.cameraTest;  // 只是現在試一下，不存起來
+    } else {
+      saveSettings();
+      if (command.id == CommandId::Quality) qualityDue = true;
+    }
+  }
+  Serial.printf("# radio command %u value %u: %s\n", static_cast<unsigned>(command.id),
+                command.value, commandResultName(lastResult));
+}
+
+void serviceCommands(uint32_t now) {
+  if (!radioReady || !commands->enabled()) return;
+  const FlightState state = stateMachine.state();
+  const bool listen = state == FlightState::Config || state == FlightState::Pad;
+  lora_link::setListening(listen);
+  if (!listen) {
+    statusDue = false;
+    return;
+  }
+  uint8_t buffer[64];
+  lora_link::Received received;
+  if (lora_link::pollReceive(buffer, sizeof(buffer), &received) && received.error == 0) {
+    Command command;
+    const CommandReceiver::Check check = commands->receive(buffer, received.length, &command);
+    if (check == CommandReceiver::Check::New) runCommand(command);
+    if (check != CommandReceiver::Check::Ignore) {
+      statusDue = true;
+      statusDueMs = now + 60;  // 留時間給地面站改成接收，也讓 GO 先真的執行完
+    }
+  }
+  static uint32_t lastStatusMs = 0;
+  if (!statusDue && now - lastStatusMs >= kStatusPeriodMs) {
+    statusDue = true;
+    statusDueMs = now;
+  }
+  if (!statusDue || static_cast<int32_t>(now - statusDueMs) < 0 || lora_link::isSending()) return;
+  settings.cameraTest = payloadTest;
+  const RocketStatus status = {commands->session(), commands->lastCounter(), lastResult, state, settings};
+  uint8_t packet[kStatusSize];
+  encodeStatus(status, kCommandKey, packet);
+  if (lora_link::startSend(packet, sizeof(packet))) {
+    statusDue = false;
+    lastStatusMs = now;
+  }
+}
+
+// 只從 USB 讀指令，給桌上測試用。
 void serviceUsbCommands() {
   static char buffer[24];
   static size_t length = 0;
@@ -161,12 +270,14 @@ void serviceUsbCommands() {
     } else if (strcmp(buffer, "PAYLOAD OFF") == 0) {
       payloadTest = false;  // 只取消測試；待發射後的供電不受影響
     } else if (strncmp(buffer, "QUALITY ", 8) == 0 && onGround()) {
-      char command[32];
-      if (payloadOn && formatSetQuality(atoi(buffer + 8), command, sizeof(command)) > 0) {
-        Serial2.println(command);
-        Serial.printf("# sent %s\n", command);
+      const int value = atoi(buffer + 8);
+      if (value >= kMinJpegQuality && value <= kMaxJpegQuality) {
+        settings.quality = static_cast<uint8_t>(value);
+        saveSettings();
+        qualityDue = true;
+        Serial.printf("# quality %d\n", value);
       } else {
-        Serial.println("# quality rejected: payload off or value not 8-40");
+        Serial.println("# quality rejected: value not 8-40");
       }
     }
   }
@@ -175,7 +286,8 @@ void serviceUsbCommands() {
 // 酬載電源只看飛行階段，和回收輸出無關。地面上可以用 USB 指令先開來檢查。
 void updatePayload(uint32_t now) {
   if (!onGround() || stateMachine.state() == FlightState::Pad) payloadTest = false;
-  const bool want = payloadPower.update(now, stateMachine.state()) || payloadTest;
+  const bool flightWant = payloadPower.update(now, stateMachine.state());  // 每次都要呼叫，它要計時
+  const bool want = (settings.camera && flightWant) || payloadTest;
   if (want != payloadOn) {
     payloadOn = want;
     digitalWrite(pins::kPayloadPower, want ? HIGH : LOW);
@@ -195,9 +307,15 @@ void updatePayload(uint32_t now) {
   while (Serial2.available() > 0) {
     if (payloadReader.push(static_cast<char>(Serial2.read())) &&
         parseCameraStatus(payloadReader.line(), &camera)) {
+      if (!payloadSeen) qualityDue = true;  // 相機剛開機，還不知道設定
       payloadSeen = true;
       payloadSeenMs = now;
     }
+  }
+  if (qualityDue && payloadSeen) {
+    qualityDue = false;
+    char command[32];
+    if (formatSetQuality(settings.quality, command, sizeof(command)) > 0) Serial2.println(command);
   }
   // 每秒告訴酬載目前的階段與時間，之後影片才能和飛行紀錄對齊。
   static uint32_t lastSentMs = 0;
@@ -266,7 +384,7 @@ void updateIndicators(uint32_t now) {
   } else if (stateMachine.state() == FlightState::Landed) {
     buzz = (now % 2000) < 700;
   }
-  digitalWrite(pins::kBuzzer, buzz ? HIGH : LOW);
+  digitalWrite(pins::kBuzzer, buzz && settings.buzzer ? HIGH : LOW);
   // 有在記錄才慢閃，沒有記錄就快閃。
   const uint32_t period = flight_log::working() ? 1000 : 200;
   digitalWrite(pins::kStatusLed, (now % period) < 50 ? HIGH : LOW);
@@ -298,6 +416,7 @@ void setup() {
   } else if (result == lora_link::BeginResult::Failed) {
     Serial.printf("# lora init failed, code %d\n", lora_link::lastError());
   }
+  beginCommands();
   if (sensors::simulated()) padRequested = true;  // 模擬時不用等人輸入
   stateMachine.reset(millis());
   lastStepMs = millis();
@@ -306,10 +425,12 @@ void setup() {
 void loop() {
   const uint32_t now = millis();
   lora_link::serviceSend();
+  serviceCommands(now);
   sensors::serviceGps(now);
   serviceUsbCommands();
   if (now - lastStepMs >= kStepMs) step(now);
-  if (now - lastTelemetryMs >= telemetryPeriodMs()) {
+  // 設定回覆還在送時先等它送完，不要丟掉這一包遙測。
+  if (now - lastTelemetryMs >= telemetryPeriodMs() && !lora_link::isSending()) {
     lastTelemetryMs = now;
     sendTelemetry(now);
   }

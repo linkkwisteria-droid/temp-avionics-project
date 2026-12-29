@@ -17,6 +17,8 @@ SX1262 radio = new Module(pins::kLoraNss, pins::kLoraDio1, pins::kLoraReset, pin
 // volatile：中斷隨時會改它，要求編譯器每次都重新讀取。
 volatile bool dio1Fired = false;
 bool sending = false;
+bool receiving = false;
+bool listening = false;
 uint32_t sendStartedMs = 0;
 int errorCode = RADIOLIB_ERR_NONE;
 
@@ -57,10 +59,12 @@ int lastError() { return errorCode; }
 
 bool startSend(const uint8_t* data, size_t length) {
   if (sending) return false;
+  receiving = false;
   dio1Fired = false;
   errorCode = radio.startTransmit(data, length);
   sending = errorCode == RADIOLIB_ERR_NONE;
   sendStartedMs = millis();
+  if (!sending && listening) startReceive();
   return sending;
 }
 
@@ -70,17 +74,33 @@ void serviceSend() {
     dio1Fired = false;
     radio.finishTransmit();
     sending = false;
+    if (listening) startReceive();
+  }
+}
+
+bool isSending() { return sending; }
+
+void setListening(bool on) {
+  if (on == listening) return;
+  listening = on;
+  if (sending) return;  // 送完時 serviceSend() 會依新的設定處理
+  if (on) {
+    startReceive();
+  } else {
+    receiving = false;
+    radio.standby();
   }
 }
 
 bool startReceive() {
   dio1Fired = false;
   errorCode = radio.startReceive();
-  return errorCode == RADIOLIB_ERR_NONE;
+  receiving = errorCode == RADIOLIB_ERR_NONE;
+  return receiving;
 }
 
 bool pollReceive(uint8_t* buffer, size_t bufferSize, Received* out) {
-  if (!dio1Fired) return false;
+  if (!receiving || !dio1Fired) return false;
   dio1Fired = false;
   out->length = radio.getPacketLength();
   const size_t toRead = out->length < bufferSize ? out->length : bufferSize;

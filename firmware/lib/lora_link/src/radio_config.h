@@ -15,6 +15,11 @@
 #define LORA_TX_POWER_DBM -9
 #endif
 
+// 無線指令的密碼，16 個數字。全部是 0 = 不接受也不送出任何指令。
+#ifndef LORA_COMMAND_KEY
+#define LORA_COMMAND_KEY {0}
+#endif
+
 // 以下是開發用暫定值，空中與地面必須完全相同才收得到。
 const uint32_t kLoraBandwidthHz = 125000;
 const uint8_t kLoraSpreadingFactor = 7;

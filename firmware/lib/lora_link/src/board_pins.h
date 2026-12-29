@@ -47,6 +47,14 @@ const int kPayloadCs = 26;    // 任務 SPI 的片選
 // 地面 LoRa 板把資料送給控制板。
 const int kGroundUartTx = 47;
 
+// 地面 LoRa 板的按鈕與燈。按鈕另一端接 GND。
+const int kGroundLeft = 4;
+const int kGroundRight = 5;
+const int kGroundOk = 6;
+const int kGroundGo = 7;       // GO / NO-GO 大按鈕
+const int kGroundGoLed = 41;   // 綠燈：火箭回報在 PAD
+const int kGroundNoGoLed = 42; // 紅燈：火箭回報不在 PAD，或沒有訊號
+
 // 預設編譯不會把 IO2、IO3 設成輸出。要啟用見 recovery_local.example.h 與 SAFETY.md。
 
 }  // namespace pins
