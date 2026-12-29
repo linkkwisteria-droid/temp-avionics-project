@@ -35,7 +35,7 @@ struct StateInputs {
   bool altitudeValid;
   float altitudeM;             // 相對發射架
   bool selfTestOk;
-  bool padRequested;           // 人在地面按下「進入待發射」，此時 WiFi 應已關閉
+  bool padRequested;           // 人在地面按下 GO（或用 USB 輸入 PAD），此時 WiFi 應已關閉
 };
 
 class StateMachine {
@@ -47,6 +47,10 @@ class StateMachine {
 
   // 每次有新資料就呼叫一次，回傳目前狀態。一次最多前進一個狀態。
   FlightState update(const StateInputs& in);
+
+  // NO-GO：從 PAD 退回 CONFIG。只在 PAD 有效。
+  // 已經量到大加速度時也拒絕：可能正在起飛，這時退回就不會開傘。
+  bool cancelPad(uint32_t nowMs);
 
   FlightState state() const { return state_; }
   float maxAltitudeM() const { return maxAltitudeM_; }

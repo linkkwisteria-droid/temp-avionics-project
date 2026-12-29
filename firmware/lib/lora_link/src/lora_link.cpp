@@ -17,6 +17,8 @@ SX1262 radio = new Module(pins::kLoraNss, pins::kLoraDio1, pins::kLoraReset, pin
 // volatile：中斷隨時會改它，要求編譯器每次都重新讀取。
 volatile bool dio1Fired = false;
 bool sending = false;
+bool receiving = false;
+bool listening = false;
 uint32_t sendStartedMs = 0;
 int errorCode = RADIOLIB_ERR_NONE;
 
@@ -32,8 +34,7 @@ BeginResult begin() {
 
   SPI.begin(pins::kLoraSck, pins::kLoraMiso, pins::kLoraMosi, pins::kLoraNss);
 
-  // DIO3 供電給模組內的 TCXO。模組規格書只寫 1.7–3.3 V；
-  // 1.8 V 取自 Meshtastic 對同一套件的設定，待實機驗證。
+  // DIO3 供電給板上的 TCXO。1.8 V 取自 Meshtastic 對同一塊板的設定，待實機驗證。
   radio.tcxoVoltage = RadioLibTCXOVoltage_t::Voltage1V8;
 
   ConfigLoRa_t config;
@@ -47,11 +48,9 @@ BeginResult begin() {
   errorCode = radio.begin(config);
   if (errorCode != RADIOLIB_ERR_NONE) return BeginResult::Failed;
 
-  // 模組規格書：收發切換由 DIO2 決定；RF_SW 腳則控制射頻開關。
-  // RF_SW 只在接收時拉高的做法參考 Meshtastic，待實機驗證。
+  // 收發切換由 SX1262 的 DIO2 自動控制，參考 Meshtastic 對同一塊板的設定，待實機驗證。
   errorCode = radio.setDio2AsRfSwitch(true);
   if (errorCode != RADIOLIB_ERR_NONE) return BeginResult::Failed;
-  radio.setRfSwitchPins(pins::kLoraRfSwitch, RADIOLIB_NC);
   radio.setDio1Action(onDio1);
   return BeginResult::Ready;
 }
@@ -60,10 +59,12 @@ int lastError() { return errorCode; }
 
 bool startSend(const uint8_t* data, size_t length) {
   if (sending) return false;
+  receiving = false;
   dio1Fired = false;
   errorCode = radio.startTransmit(data, length);
   sending = errorCode == RADIOLIB_ERR_NONE;
   sendStartedMs = millis();
+  if (!sending && listening) startReceive();
   return sending;
 }
 
@@ -73,17 +74,33 @@ void serviceSend() {
     dio1Fired = false;
     radio.finishTransmit();
     sending = false;
+    if (listening) startReceive();
+  }
+}
+
+bool isSending() { return sending; }
+
+void setListening(bool on) {
+  if (on == listening) return;
+  listening = on;
+  if (sending) return;  // 送完時 serviceSend() 會依新的設定處理
+  if (on) {
+    startReceive();
+  } else {
+    receiving = false;
+    radio.standby();
   }
 }
 
 bool startReceive() {
   dio1Fired = false;
   errorCode = radio.startReceive();
-  return errorCode == RADIOLIB_ERR_NONE;
+  receiving = errorCode == RADIOLIB_ERR_NONE;
+  return receiving;
 }
 
 bool pollReceive(uint8_t* buffer, size_t bufferSize, Received* out) {
-  if (!dio1Fired) return false;
+  if (!receiving || !dio1Fired) return false;
   dio1Fired = false;
   out->length = radio.getPacketLength();
   const size_t toRead = out->length < bufferSize ? out->length : bufferSize;

@@ -1,4 +1,4 @@
-"""兩個小支架：雲台上的天線轉接板、錄影酬載支架。
+"""小支架：雲台上的天線底板與可更換的天線座、錄影酬載支架。
 
 需要 cadquery。執行：python mechanical/brackets/brackets.py
 尺寸標「估計」的要等零件到貨後量過再列印。
@@ -20,6 +20,14 @@ GIMBAL_HOLES = 28.0
 GIMBAL_SLOT = (3.2 + 3.0, 3.2)
 ANTENNA = (50.0, 47.0)  # 平板天線外形（估計），用束帶綁住，不必知道它的孔位
 PLATE_T = 3.0
+
+# ---- 可更換的天線座 ----
+# 標準介面：底板上 4 個 M3 孔，邊長 40 mm 的正方形。換天線只換上面的天線座。
+# 天線朝向是底板的正面（垂直底板往外）。
+ANT_IF = 40.0
+SMA_HOLE = 6.5  # SMA 穿牆接頭（估計）
+SMA_RISE = 14.0  # 天線座墊高，後面留給接頭與同軸線轉彎（估計）
+BOOM_D = 16.0  # 八木天線的桿子外徑，買到後改這裡（估計）
 
 # ---- 錄影酬載支架 ----
 BODY_TUBE_ID = 50.0  # 箭身內徑（docs/design-decisions.md 第 4 節）
@@ -45,8 +53,42 @@ def antenna_plate() -> cq.Workplane:
     for x in (-w / 2 + 2.8, w / 2 - 2.8):
         for y in (-12, 12):
             plate = plate.cut(cq.Workplane("XY").center(x, y).rect(2.2, 5).extrude(PLATE_T))
+    for x, y in antenna_holes():
+        plate = plate.cut(cq.Workplane("XY").center(x, y).circle(1.6).extrude(PLATE_T))
     # 中間開孔讓天線接頭與同軸線往後穿。
     return plate.cut(cq.Workplane("XY").circle(8).extrude(PLATE_T))
+
+
+def antenna_holes() -> list[tuple[float, float]]:
+    d = ANT_IF / 2
+    return [(x, y) for x in (-d, d) for y in (-d, d)]
+
+
+def antenna_blank(t: float = PLATE_T) -> cq.Workplane:
+    """空白天線座：只有標準孔，拿來改成自己的天線。"""
+    s = cq.Workplane("XY").rect(ANT_IF + 10, ANT_IF + 10).extrude(t).edges("|Z").fillet(4)
+    for x, y in antenna_holes():
+        s = s.cut(cq.Workplane("XY").center(x, y).circle(1.6).extrude(t))
+    return s
+
+
+def antenna_sma() -> cq.Workplane:
+    """有 SMA 接頭的天線：墊高的平台，中間一個穿牆接頭孔。平台朝下列印。"""
+    s = antenna_blank().cut(cq.Workplane("XY").circle(SMA_HOLE / 2).extrude(PLATE_T))
+    for x, y in antenna_holes():
+        post = cq.Workplane("XY").center(x, y).circle(4).circle(1.6).extrude(PLATE_T + SMA_RISE)
+        s = s.union(post)
+    return s
+
+
+def antenna_boom() -> cq.Workplane:
+    """八木天線：桿子插進套筒，用兩顆 M3 從側面頂住。"""
+    h, r = 28.0, BOOM_D / 2 + 0.3
+    s = antenna_blank(4.0).union(cq.Workplane("XY").circle(r + 4).extrude(h))
+    s = s.cut(cq.Workplane("XY").circle(r).extrude(h))
+    for z in (12, 22):  # 直徑 2.5 mm，M3 螺絲直接攻進塑膠
+        s = s.cut(cq.Workplane("YZ").center(0, z).circle(1.25).extrude(r + 10))
+    return s
 
 
 def camera_mount() -> cq.Workplane:
@@ -83,7 +125,14 @@ def main() -> int:
         print(f"錄影酬載放不進 {BODY_TUBE_ID} mm 箭身，差 {1.0 - gap:.1f} mm")
         return 1
     OUT.mkdir(exist_ok=True)
-    for name, shape in (("antenna_plate", antenna_plate()), ("camera_mount", camera_mount())):
+    shapes = {
+        "antenna_plate": antenna_plate(),
+        "antenna_blank": antenna_blank(),
+        "antenna_sma": antenna_sma(),
+        "antenna_boom": antenna_boom(),
+        "camera_mount": camera_mount(),
+    }
+    for name, shape in shapes.items():
         solid = shape.val()
         assert solid.isValid() and len(shape.solids().vals()) == 1, name
         for ext in ("step", "stl"):

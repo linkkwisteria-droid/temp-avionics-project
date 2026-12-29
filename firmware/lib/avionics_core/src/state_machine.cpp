@@ -23,6 +23,13 @@ void StateMachine::enter(FlightState next, uint32_t nowMs) {
   landedReferenceM_ = 0.0f;
 }
 
+bool StateMachine::cancelPad(uint32_t nowMs) {
+  // 在 PAD 時，conditionActive_ 代表最近一次的加速度已超過起飛門檻，正在計時。
+  if (state_ != FlightState::Pad || conditionActive_) return false;
+  enter(FlightState::Config, nowMs);
+  return true;
+}
+
 // 條件必須「連續」成立一段時間才算數；中斷一次就重新計時。
 // 單一筆異常讀數因此不會造成誤判。
 bool StateMachine::heldFor(bool condition, uint32_t nowMs, uint32_t requiredMs) {

@@ -10,6 +10,7 @@
 #include <esp_camera.h>
 
 #include "camera_pins.h"
+#include "payload_link.h"
 #include "video_link.h"
 
 #if __has_include("camera_wifi.h")
@@ -35,6 +36,11 @@ int segment = 0;
 uint32_t segmentStartMs = 0;
 uint32_t lastFlushMs = 0;
 uint32_t frameCount = 0;
+
+LineReader avionicsReader;
+AvionicsStatus avionicsStatus = {};
+uint32_t avionicsSeenMs = 0;
+bool avionicsSeen = false;
 
 uint8_t* previewBuffer = nullptr;
 volatile size_t previewSize = 0;  // 0 = 傳送工作有空，可以放下一張
@@ -79,7 +85,7 @@ bool openSegment(uint32_t now) {
   snprintf(name, sizeof(name), "/VID%04d_%03d.CSV", session, segment);
   timing = SD.open(name, FILE_WRITE);
   if (!video || !timing) return false;
-  timing.println("frame,time_ms,bytes");
+  timing.println("frame,time_ms,bytes,flight_state,flight_ms");
   ++segment;
   segmentStartMs = now;
   return true;
@@ -108,8 +114,14 @@ void record(const camera_fb_t* fb, uint32_t now) {
     Serial.println("# card write failed");
     return;
   }
-  timing.printf("%lu,%lu,%u\n", static_cast<unsigned long>(frameCount),
-                static_cast<unsigned long>(now), static_cast<unsigned>(fb->len));
+  // 換算成航電的時間，影片就能和飛行紀錄對齊。還沒收到航電資料時留空。
+  char flight[32] = ",";
+  if (avionicsSeen) {
+    snprintf(flight, sizeof(flight), "%s,%lu", flightStateName(avionicsStatus.state),
+             static_cast<unsigned long>(avionicsStatus.timeMs + (now - avionicsSeenMs)));
+  }
+  timing.printf("%lu,%lu,%u,%s\n", static_cast<unsigned long>(frameCount),
+                static_cast<unsigned long>(now), static_cast<unsigned>(fb->len), flight);
   if (now - lastFlushMs >= kFlushPeriodMs) {
     lastFlushMs = now;
     video.flush();
@@ -164,13 +176,30 @@ void offerPreview(const camera_fb_t* fb, uint32_t now) {
   xTaskNotifyGive(previewHandle);
 }
 
+void serviceAvionics(uint32_t now) {
+  while (Serial1.available() > 0) {
+    if (!avionicsReader.push(static_cast<char>(Serial1.read()))) continue;
+    int quality = 0;
+    if (parseAvionicsStatus(avionicsReader.line(), &avionicsStatus)) {
+      avionicsSeenMs = now;
+      avionicsSeen = true;
+    } else if (cameraReady && parseSetQuality(avionicsReader.line(), &quality)) {
+      sensor_t* sensor = esp_camera_sensor_get();
+      if (sensor != nullptr) sensor->set_quality(sensor, quality);
+    }
+  }
+}
+
 void report(uint32_t now) {
   static uint32_t last = 0;
   static uint32_t lastFrames = 0;
   if (now - last < 5000) return;
-  Serial.printf("CAM,%s,%.1f,%lu\n", cardReady ? "REC" : "NO_CARD",
-                (frameCount - lastFrames) * 1000.0 / (now - last),
-                static_cast<unsigned long>(analogReadMilliVolts(pins::kBatterySense) * 2));
+  char line[48];
+  snprintf(line, sizeof(line), "CAM,%s,%.1f,%lu", cameraReady && cardReady ? "REC" : "NO_CARD",
+           (frameCount - lastFrames) * 1000.0 / (now - last),
+           static_cast<unsigned long>(analogReadMilliVolts(pins::kBatterySense) * 2));
+  Serial.println(line);
+  Serial1.println(line);
   last = now;
   lastFrames = frameCount;
 }
@@ -182,6 +211,7 @@ void setup() {
   pinMode(pins::kStatusLed, OUTPUT);
   Serial.begin(115200);
   Serial.setTxTimeoutMs(0);
+  Serial1.begin(115200, SERIAL_8N1, pins::kAvionicsRx, pins::kAvionicsTx);
   cameraReady = beginCamera();
   if (!cameraReady) Serial.println("# camera init failed");
   cardReady = beginCard();
@@ -203,6 +233,7 @@ void loop() {
     delay(10);
   }
   const uint32_t now = millis();
+  serviceAvionics(now);
   report(now);
   // 慢閃 = 正在錄影；快閃 = 有問題，不要發射。
   const uint32_t period = cameraReady && cardReady ? 1000 : 200;

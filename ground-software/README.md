@@ -18,7 +18,7 @@ python -m ground_station --replay ../simulation/data/nominal_replay.txt --web
 python -m ground_station --port COM5 --web
 ```
 
-網頁只有這台電腦能開。操作方法見[使用說明](../docs/user-manual.md)。
+網頁只有這台電腦能開。操作方法見[使用手冊](../docs/user-manual.md)。
 
 - COM 編號在 Windows 的「裝置管理員 → 連接埠」查看，Linux 通常是 `/dev/ttyACM0`。
 - `--speed 0` 表示不等待，直接播完。

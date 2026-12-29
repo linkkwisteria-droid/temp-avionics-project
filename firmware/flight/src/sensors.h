@@ -31,4 +31,8 @@ void serviceGps(uint32_t nowMs);
 GpsFix gps(uint32_t nowMs);
 bool simulated();
 
+// 練習 GO / NO-GO 用：hold 讓模擬火箭停在發射架上，start 從頭開始飛。真實感測器版沒有作用。
+void holdSimulation();
+void startSimulation(uint32_t nowMs);
+
 }  // namespace sensors

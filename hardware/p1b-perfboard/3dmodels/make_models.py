@@ -63,24 +63,22 @@ def breakout(name, n, x0, y0, x1, y1, color, holes, hole_r, extra):
     save(name, (strip(n), "black"), (pins(row(n), t + 0.8), "gold"), (pcb, color), *extra(t))
 
 
-def xiao():
-    left = [(0, -i * G) for i in range(7)]
-    right = [(6 * G, -i * G) for i in range(7)]
-    z1 = SPACER + 1.2  # XIAO 上表面
-    z2 = z1 + 3.9  # 板對板接頭撐起的高度
-    cx, cy = 7.62, -7.65
+def heltec():
+    """Heltec WiFi LoRa 32 V3。尺寸取自規格書第 14 頁；底面有電池座，所以墊高 5 mm。"""
+    z0, z1 = 5.0, 6.6
+    cx = 4.5 * G
+    y1, y0 = 2.75, -47.45
+    rows = [(x, -i * G) for x in (0, 9 * G) for i in range(18)]
     save(
-        "XIAO_Wio",
-        (box(-1.2, -16.44, 0, 1.2, 1.2, SPACER).union(box(14.04, -16.44, 0, 16.44, 1.2, SPACER)), "black"),
-        (pins(left + right, z1 + 0.8), "gold"),
-        (box(cx - 8.9, cy - 10.57, SPACER, cx + 8.9, cy + 10.57, z1), "pcb_black"),
-        (box(cx - 4.5, cy + 4.6, z1, cx + 4.5, cy + 11.9, z1 + 3.2), "silver"),  # USB-C
-        (box(cx - 2, cy - 5, z1, cx + 5, cy + 2, z1 + 0.9), "black"),
-        (box(cx - 1.6, cy - 10.3, z1, cx + 5.9, cy - 7.4, z2), "white"),  # 板對板接頭
-        (box(cx - 8.94, cy - 10.77, z2, cx + 8.94, cy + 10.77, z2 + 1.2), "pcb_black"),
-        (box(cx - 5.8, cy - 4.6, z2 + 1.2, cx + 5.8, cy + 7.0, z2 + 3.8), "silver"),  # Wio-SX1262
-        (box(cx - 8.2, cy + 7.6, z2 + 1.2, cx - 5.4, cy + 10.2, z2 + 2.4), "gold"),  # IPEX
-        (pins([(2 * G, -2 * G), (2 * G, -3 * G)], SPACER, -2.0), "red"),  # BAT 短線
+        "Heltec_V3",
+        (box(-1.2, -44.4, 0, 1.2, 1.2, z0).union(box(9 * G - 1.2, -44.4, 0, 9 * G + 1.2, 1.2, z0)), "black"),
+        (pins(rows, z1 + 0.8), "gold"),
+        (box(cx - 12.75, -45.1, z0, cx + 12.75, y1, z1).union(box(cx - 6, y0, z0, cx + 6, -45.0, z1)), "pcb_black"),
+        (box(cx - 4.5, y1 - 7.0, z1, cx + 4.5, y1 + 0.7, z1 + 3.2), "silver"),  # USB-C
+        (box(cx - 3.0, y1 - 6.0, 1.4, cx + 3.0, y1 - 2.7, z0), "white"),  # 底面的電池座
+        (box(cx - 9.3, -45.1, z1, cx + 9.3, -11.9, z1 + 4.9), "white"),
+        (box(cx - 9.0, -42.2, z1 + 4.9, cx + 9.0, -14.9, z1 + 5.0), "black"),  # 螢幕
+        (cyl(cx + 6.5, -10.0, 1.3, z1, z1 + 1.3), "gold"),  # LoRa 的 IPEX 座，在 USB 端
     )
 
 
@@ -122,40 +120,54 @@ def sense():
     )
 
 
-def gps():
-    gx, z = 5.08 - 12.6, 5.0
-    x1, y0, y1 = gx + 25.2, 4.1, 43.0
-    cx = 5.08
-    posts = [(gx + 2.6, y0 + 2.6), (x1 - 2.6, y0 + 2.6)]
-    post = cyl(*posts[0], 2.2, 0, z).union(cyl(*posts[1], 2.2, 0, z))
-    pcb = box(gx, y0, z, x1, y1, z + 1.6)
-    for h in posts:
-        pcb = pcb.cut(cyl(*h, 1.6, 0, 20))
-    lead = None  # 5 腳接線從 GPS 板邊彎下來焊到洞洞板
-    for x, _ in row(5):
-        w = box(x - 0.32, -0.32, -3, x + 0.32, 0.32, z + 2).union(box(x - 0.32, -0.32, z + 1.6, x + 0.32, 6.5, z + 2.2))
-        lead = w if lead is None else lead.union(w)
-    sma = cq.Workplane("XZ").circle(3.1).extrude(-10).translate((cx, y1, z + 3.6))
-    save(
-        "NEO-M8N",
-        (post, "gold"),
-        (pcb, "blue"),
-        (lead, "gold"),
-        (box(cx - 12.5, y0 + 6.5, z + 1.6, cx + 12.5, y0 + 31.5, z + 5.6), "ceramic"),
-        (box(cx - 10.5, y0 + 8.5, z + 5.6, cx + 10.5, y0 + 29.5, z + 5.7), "silver"),
-        (box(cx - 3.2, y1 - 5, z + 1.6, cx + 3.2, y1, z + 7.0).union(sma), "gold"),
-        (box(cx - 6, y0 + 8, z - 2.4, cx + 6, y0 + 24, z), "silver"),
-    )
+def stack_parts():
+    """水平板、任務板與板間接頭。"""
+    # BN-220 用雙面膠貼在板子中央，四條線焊到 1 到 4 腳
+    save("BN-220", (box(-4.92, 3.35, 0.5, 15.08, 25.35, 3.0), "pcb_black"), (box(-3.92, 5.35, 3.0, 14.08, 23.35, 7.0), "ceramic"),
+         *[(cyl(i * G, 0, 0.5, 0, 2.0).union(box(i * G - 0.4, 0, 1.2, i * G + 0.4, 3.4, 2.0)), c)
+           for i, c in enumerate(["black", "green", "white", "red"])])
+    save("TP4056", (box(-2.3, -26.6, 3.0, 15.0, 1.2, 4.6), "blue"), (box(1.9, -5.5, 4.6, 10.8, 2.2, 7.8), "silver"),
+         (box(4, -16, 4.6, 8.5, -12, 6.2), "black"),
+         (pins([(0, 0), (5 * G, 0), (0, -10 * G), (2 * G, -10 * G), (3 * G, -10 * G), (5 * G, -10 * G)], 5.2), "gold"))
+    save("U3V16F5", (strip(3), "black"), (pins(row(3), 4.5), "gold"), (box(-1.5, -11.8, SPACER, 6.6, 1.3, 4.1), "green"),
+         (box(0.5, -8, 4.1, 4.5, -4, 5.6), "black"))
+    save("SOT23_Adapter", (strip(3), "black"), (pins(row(3), 4.9), "gold"), (box(-1.3, -1.3, SPACER, 6.4, 4.0, 4.1), "green"),
+         (box(1.1, 1.3, 4.1, 4.0, 2.7, 5.2), "black"))
+    save("JST_XH_4P", (box(-2.45, -2.4, 0, 10.07, 3.35, 7).cut(box(-1.65, -1.6, 1.5, 9.27, 2.5, 8)), "white"), (pins(row(4), 6), "gold"))
+    save("CP_D6.3_P2.54", (pins(row(2), 0.1), "silver"), (cyl(G / 2, 0, 3.15, 0, 11), "black"))
+    # 臥式接頭，插頭從板子邊緣插入。高度取自 KiCad 的 JST 模型
+    for n in (3, 4):
+        w = 2.5 * n - 0.05
+        shell = box(-2.45, -2.3, 0, w, 9.2, 6.1).cut(box(-1.65, 2.0, 0.8, w - 0.8, 10, 5.3))
+        save(f"JST_XH_{n}P_Side", (shell, "white"), (pins(row(n), 2.5), "gold"))
+    flat = cq.Workplane("XZ").circle(3.15).extrude(-11).translate((G / 2, 1.7, 3.15))
+    save("CP_D6.3_Flat", (pins(row(2), 1.5), "silver"), (flat, "black"))
+    save("Polyfuse_Flat_P5.08", (pins([(0, 0), (2 * G, 0)], 1.2), "silver"), (box(-1.4, 1.0, 0.2, 6.5, 11.9, 3.3), "yellow"))
+    save("Wires_3P", *[(cyl(i * G, 0, 0.8, 0.0, 5.0), c) for i, c in enumerate(("orange", "red", "brown"))])
+    for n in (4, 8):
+        # 排母 8.5 mm 加排針塑膠座 2.5 mm，兩塊板相距 11 mm
+        save(f"Socket_1x{n:02d}", (box(-1.27, -1.27, 0, (n - 1) * G + 1.27, 1.27, 8.5), "black"), (pins(row(n), 0.1), "gold"))
+        save(f"Pins_Down_1x{n:02d}", (strip(n), "black"), (pins(row(n), 8.5, -1.6), "gold"))
+    for n in (6,):
+        wires = None
+        for x, _ in row(n):
+            w = cyl(x, 0, 0.3, -2.0, 5.0)
+            wires = w if wires is None else wires.union(w)
+        save(f"Joint_1x{n:02d}", (wires, "silver"))
 
 
 def main():
-    xiao()
-    gps()
+    stack_parts()
     breakout(
         "LSM6DSO32_Module", 9, -2.54, -2.54, 22.86, 15.24, "blue",
         [(0, 12.7), (20.32, 12.7)], 1.25,
         lambda t: [(box(8.9, 6.5, t, 11.4, 9.5, t + 0.9), "black"),
                    (box(-1.6, 4.9, t, 2.8, 9.0, t + 2.9).union(box(17.5, 4.9, t, 21.9, 9.0, t + 2.9)), "white")],
+    )
+    breakout(
+        "Magnetometer", 5, -1.65, -1.1, 11.81, 9.9, "blue",
+        [(0.5, 8.0), (9.7, 8.0)], 1.2,
+        lambda t: [(box(3.6, 4.5, t, 6.6, 7.5, t + 0.9), "black")],
     )
     breakout(
         "GY-BMP280", 6, -1.15, -1.3, 13.85, 10.2, "purple",
@@ -167,9 +179,11 @@ def main():
         [(-1.2, 2.6), (13.9, 2.6)], 1.0,
         lambda t: [(box(-0.8, 4.2, t, 13.5, 16.7, t + 1.9), "silver"), (box(0.8, 10, t + 0.5, 11.8, 19.5, t + 1.3), "black")],
     )
+    save("Wires_2P", *[(cyl(i * G, 0, 0.8, 0.0, 9.0), c) for i, c in enumerate(("red", "black"))])
     for n in (3, 4):
         save(f"Header_1x{n:02d}", (strip(n), "black"), (pins(row(n), 8.5), "gold"))
     devkit()
+    heltec()
     sense()
     save("CP_D10_P5.08", (pins([(0, 0), (2 * G, 0)], 0.1), "silver"), (cyl(G, 0, 5, 0, 12.5), "black"))
     diode = cq.Workplane("YZ").circle(1.35).extrude(5.2).translate((1.21, 0, 1.4))

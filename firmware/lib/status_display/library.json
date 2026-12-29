@@ -1,0 +1,8 @@
+{
+  "name": "status_display",
+  "version": "0.1.0",
+  "description": "Status page on the OLED of the Heltec WiFi LoRa 32 V3",
+  "platforms": "espressif32",
+  "frameworks": "arduino",
+  "dependencies": { "olikraus/U8g2": "2.36.5" }
+}

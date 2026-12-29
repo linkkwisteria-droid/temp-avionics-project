@@ -7,6 +7,7 @@ radio_local.h
 wifi_secrets.h
 ground_wifi.h
 camera_wifi.h
+recovery_local.h
 *.key
 *.pem
 .env

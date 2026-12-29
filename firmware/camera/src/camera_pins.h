@@ -12,5 +12,7 @@ const int kSdMosi = 9;
 
 const int kBatterySense = 1;  // D0，分壓一半
 const int kStatusLed = 2;     // D1，外接，高電位才會亮
+const int kAvionicsTx = 43;   // D6，酬載送出，接任務板的 PAY_RX
+const int kAvionicsRx = 44;   // D7，接收航電的狀態與設定
 
 }  // namespace pins

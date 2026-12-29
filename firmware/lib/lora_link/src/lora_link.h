@@ -17,8 +17,12 @@ bool startSend(const uint8_t* data, size_t length);
 
 // 每次 loop() 都要呼叫，負責收尾已送完的封包。
 void serviceSend();
+bool isSending();
 
 bool startReceive();
+
+// 設成 true 後，每次送完都會自動改成接收。設成 false 會立刻停止接收。
+void setListening(bool on);
 
 struct Received {
   size_t length;     // 原始長度，可能大於 buffer
