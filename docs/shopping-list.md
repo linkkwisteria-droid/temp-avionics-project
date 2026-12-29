@@ -43,6 +43,7 @@ iCShop、DigiKey 與 Adafruit 的價格與庫存來自搜尋結果，沒有在�
 | [microSD 卡，32 GB 以下](https://shopee.tw/search?keyword=microSD%2032GB%20%E9%AB%98%E8%80%90%E7%94%A8) | 1 | 要實測能否與 LoRa 共用 SPI |
 | [AWG30 絕緣細線](https://shopee.tw/search?keyword=AWG30%20OK%E7%B7%9A) | 1 捲 | 洞洞板接線 |
 | [2.54 mm 排針與排母](https://shopee.tw/search?keyword=2.54mm%20%E6%8E%92%E9%87%9D%20%E6%8E%92%E6%AF%8D) | 1 包 | 回收板接頭：排母 1×8 與 1×4 各一；另外用來架高模組 |
+| [IPEX 1 代轉 SMA 母座延長線，10 cm](https://shopee.tw/search?keyword=IPEX%20SMA%20%E5%BB%B6%E9%95%B7%E7%B7%9A%2010cm) | 1 | 接 LoRa 模組到尾端板。接頭世代要和模組相符（**待驗證**） |
 | [M2 螺絲與銅柱](https://shopee.tw/search?keyword=M2%20%E8%9E%BA%E7%B5%B2%20%E9%8A%85%E6%9F%B1) | 1 包 | 要有 6 mm 與 15 mm 銅柱各 4 支 |
 
 > **空中那塊要買 XIAO ESP32S3 Plus（建議，待決 D01）。** 尺寸相同、可接同一片 Wio-SX1262，但標準版沒有新主板需要的 GPIO10–13，**不能代替**。[Seeed](https://wiki.seeedstudio.com/xiao_esp32s3_getting_started/) 標價 US$7.90。[蝦皮搜尋](https://shopee.tw/search?keyword=XIAO%20ESP32S3%20Plus)，**價格待查**。地面那塊用標準版就夠。

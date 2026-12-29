@@ -5,7 +5,7 @@
 | 部分 | 位置 |
 |---|---|
 | 韌體 | [`firmware/camera/`](../firmware/camera/) |
-| 電路 | [P1b 洞洞板第 5 塊](../hardware/p1b-perfboard/README.md) |
+| 電路 | [P1b 洞洞板第 7 塊](../hardware/p1b-perfboard/README.md) |
 | 支架 | [`mechanical/brackets/`](../mechanical/brackets/README.md) |
 | 設計說明 | [錄影與圖傳設計](../docs/design/video.md) |
 

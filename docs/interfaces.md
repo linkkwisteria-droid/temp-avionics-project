@@ -46,6 +46,7 @@
 
 ### 1.3 已知限制
 
+- **LoRa 天線座在 Wio-SX1262 遠離 USB 的那一端**（[Seeed 圖](https://wiki.seeedstudio.com/wio_sx1262_with_xiao_esp32s3_kit/)），是模組上的 IPEX 座。XIAO 自己另有一個 WiFi 用的 IPEX 座，**不要插錯**。
 - **可自由使用的對外腳位只有 8 支（D0–D7）**，不是 11 支：D8–D10 被 LoRa 的 SPI 占用，只能再接 SPI 裝置。
 - **空中改用 XIAO ESP32S3 Plus（建議，待決 D01）。** 尺寸相同，[Seeed 寫明](https://wiki.seeedstudio.com/xiao_esp32s3_getting_started/)可接 Wio-SX1262。多出的 D16–D19 是 GPIO10、13、12、11，都是背面 1.27 mm 間距的焊點，比較難焊。D11–D15 是 GPIO38–42，**已被 LoRa 占用**。
 - **Plus 也不能直接讀電池電壓。** 文件把 GPIO10 標成 ADC_BAT，但 [Seeed 論壇](https://forum.seeedstudio.com/t/xiao-esp32s3-plus-adc-bat-on-gpio10/291965)有使用者回報板上沒有分壓電路，所以主板自己接分壓。收到後要用電表確認（**待驗證**）。
@@ -115,7 +116,7 @@ P1b 改用 Plus 後，可用的從 8 支變成 12 支（建議，待決）。其
 | 主板 J3 ↔ 感測板 J6 | 3V3 | GND | SDA | SCL | GPS_RX | GPS_TX |
 | 感測板 J7 ↔ GPS 板 J9 | 3V3 | GND | GPS_RX | GPS_TX | – | – |
 
-**I2C 裝置**：IMU `0x6A`（感測板）、氣壓計 `0x76` 或 `0x77`（主板）、磁力計（感測板，選配，尚無程式，位址依型號）。
+**I2C 裝置**：IMU `0x6A`（感測板）、氣壓計 `0x76` 或 `0x77`（感測板）、磁力計（感測板，選配，尚無程式，位址依型號）。
 
 **IMU 方向**：水平放在感測板中央，晶片面朝箭頭，所以**箭身軸是 IMU 的 Z 軸**，靜止直立約 +1 g。
 
