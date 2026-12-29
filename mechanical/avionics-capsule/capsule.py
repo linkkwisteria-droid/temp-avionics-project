@@ -251,10 +251,14 @@ def components():
     c = {
         "main_pcb": box(-p.MAIN_W / 2, p.MAIN_W / 2, y, out, z, BOARD_Z1),
         "mission_pcb": box(-p.MISSION_W / 2, p.MISSION_W / 2, m0, m1, z, BOARD_Z1),
-        "between_boards": box(-15, 15, m1, y, z, BOARD_Z1),
-        "heltec": box(-12.75, 12.75, out, out + 7.4, z, z + 50.2).union(box(-9.3, 9.3, out + 5, out + 11.6, z + 9, z + 48)),
-        "main_back_parts": box(-14.5, 14.5, out, out + 4, z + 50.5, BOARD_Z1),
-        "mission_parts": box(-10, 10, m0 - 8.0, m0, z, BOARD_Z1),
+        "between_boards": box(-14, 14, m1, y, z + 4.7, BOARD_Z1 - 4.7),
+        # 從電路圖正面看，欄 A 在這裡的 +X 側。Heltec 比中心偏 1.27 mm，讓出排母的位置
+        "heltec": box(-11.5, 14.05, out, out + 7.4, z + 3.0, z + 53.3).union(box(-8.1, 10.6, out + 5, out + 11.6, z + 14, z + 51)),
+        "main_back_parts": box(-14.5, 14.5, out, out + 4, z + 55.5, BOARD_Z1),
+        "mission_parts": box(-9.5, 9.5, m0 - 7.7, m0, z + 17, BOARD_Z1).union(box(-14.2, 14.2, m0 - 4.2, m0, z + 17, BOARD_Z1)),
+        # 兩個臥式 JST 接頭，前面留給插頭與轉彎的線
+        "mission_connectors": box(-12.6, 12.6, m0 - 6.1, m0, z + 4.2, z + 15.7),
+        "mission_plugs": box(-10.5, 10.5, m0 - 6.1, m0, p.CAP_L + 0.5, z + 4.2),
         "main_battery": box(-bw / 2, bw / 2, -1 - bt, -1, BAT_Z0 + 1, BAT_Z0 + 1 + bl),
         "recovery_battery": box(-rw / 2, rw / 2, 0.5, 0.5 + rt, BAT_Z0 + 6, BAT_Z0 + 6 + rl),
         "lora_antenna": box(17.2, 18.2, -6.5, -0.5, RAIL_Z0 + 3, RAIL_Z0 + 73),
@@ -262,9 +266,13 @@ def components():
         "gps_pcb": octagon(GPS_Z),
         "imu": box(-12.7, 12.7, -8.9, 8.9, SENSOR_Z + p.PCB_T, SENSOR_Z + p.PCB_T + 6.5),
         "gps": box(-10, 10, -11, 11, GPS_Z + p.PCB_T, GPS_TOP),
-        "baro": box(-7, 8, 0.6, 12.1, GPS_Z - 6.5, GPS_Z),
-        "magnetometer": box(-6.8, 6.8, -11.5, -0.4, GPS_Z - 5.5, GPS_Z),
+        "baro": box(-6.2, 8.8, -12.8, -1.2, GPS_Z - 5.3, GPS_Z),
+        "magnetometer": box(-6.8, 6.8, 0.1, 11.2, GPS_Z - 5.3, GPS_Z),
     }
+    for i, (sx, sz) in enumerate(((1, 1), (1, -1), (-1, 1), (-1, -1))):
+        # 四支 11 mm M2 銅柱，把任務板鎖在主板上
+        post = cq.Workplane("XZ").circle(2.0).extrude(p.STACK_GAP).translate((sx * 12.7, y, z + 35 + sz * 32.5))
+        c[f"board_post{i}"] = post
     for i, (sx, sy) in enumerate(((1, 1), (1, -1), (-1, 1), (-1, -1))):
         x, yy = sx * p.DISC_HOLES[0], sy * p.DISC_HOLES[1]
         c[f"standoff_a{i}"] = cyl(2.0, TOP_Z1, SENSOR_Z, x, yy)

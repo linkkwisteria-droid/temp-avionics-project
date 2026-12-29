@@ -157,6 +157,15 @@ def stack_parts():
     save("JST_XH_3P", (box(-2.45, -2.4, 0, 7.53, 3.35, 7).cut(box(-1.65, -1.6, 1.5, 6.73, 2.5, 8)), "white"), (pins(row(3), 6), "gold"))
     save("JST_XH_4P", (box(-2.45, -2.4, 0, 10.07, 3.35, 7).cut(box(-1.65, -1.6, 1.5, 9.27, 2.5, 8)), "white"), (pins(row(4), 6), "gold"))
     save("CP_D6.3_P2.54", (pins(row(2), 0.1), "silver"), (cyl(G / 2, 0, 3.15, 0, 11), "black"))
+    # 臥式接頭，插頭從板子邊緣插入。高度取自 KiCad 的 JST 模型
+    for n in (3, 4):
+        w = 2.5 * n - 0.05
+        shell = box(-2.45, -2.3, 0, w, 9.2, 6.1).cut(box(-1.65, 2.0, 0.8, w - 0.8, 10, 5.3))
+        save(f"JST_XH_{n}P_Side", (shell, "white"), (pins(row(n), 2.5), "gold"))
+    flat = cq.Workplane("XZ").circle(3.15).extrude(-11).translate((G / 2, 1.7, 3.15))
+    save("CP_D6.3_Flat", (pins(row(2), 1.5), "silver"), (flat, "black"))
+    save("Polyfuse_Flat_P5.08", (pins([(0, 0), (2 * G, 0)], 1.2), "silver"), (box(-1.4, 1.0, 0.2, 6.5, 11.9, 3.3), "yellow"))
+    save("Wires_3P", *[(cyl(i * G, 0, 0.8, 0.0, 5.0), c) for i, c in enumerate(("orange", "red", "brown"))])
     for n in (4, 8):
         # 排母 8.5 mm 加排針塑膠座 2.5 mm，兩塊板相距 11 mm
         save(f"Socket_1x{n:02d}", (box(-1.27, -1.27, 0, (n - 1) * G + 1.27, 1.27, 8.5), "black"), (pins(row(n), 0.1), "gold"))
