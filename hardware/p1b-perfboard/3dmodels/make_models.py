@@ -63,27 +63,6 @@ def breakout(name, n, x0, y0, x1, y1, color, holes, hole_r, extra):
     save(name, (strip(n), "black"), (pins(row(n), t + 0.8), "gold"), (pcb, color), *extra(t))
 
 
-def xiao():
-    left = [(0, -i * G) for i in range(7)]
-    right = [(6 * G, -i * G) for i in range(7)]
-    z1 = SPACER + 1.2  # XIAO 上表面
-    z2 = z1 + 3.9  # 板對板接頭撐起的高度
-    cx, cy = 7.62, -7.65
-    save(
-        "XIAO_Wio",
-        (box(-1.2, -16.44, 0, 1.2, 1.2, SPACER).union(box(14.04, -16.44, 0, 16.44, 1.2, SPACER)), "black"),
-        (pins(left + right, z1 + 0.8), "gold"),
-        (box(cx - 8.9, cy - 10.57, SPACER, cx + 8.9, cy + 10.57, z1), "pcb_black"),
-        (box(cx - 4.5, cy + 4.6, z1, cx + 4.5, cy + 11.9, z1 + 3.2), "silver"),  # USB-C
-        (box(cx - 2, cy - 5, z1, cx + 5, cy + 2, z1 + 0.9), "black"),
-        (box(cx - 1.6, cy - 10.3, z1, cx + 5.9, cy - 7.4, z2), "white"),  # 板對板接頭
-        (box(cx - 8.94, cy - 10.77, z2, cx + 8.94, cy + 10.77, z2 + 1.2), "pcb_black"),
-        (box(cx - 5.3, cy - 10.5, z2 + 1.2, cx + 7.1, cy + 0.7, z2 + 3.8), "silver"),  # Wio-SX1262
-        (box(cx + 3.7, cy - 10.0, z2 + 3.8, cx + 6.5, cy - 7.2, z2 + 4.4), "gold"),  # LoRa 的 IPEX 座，在遠離 USB 的一端
-        (pins([(2 * G, -2 * G), (2 * G, -3 * G)], SPACER, -2.0), "red"),  # BAT 短線
-    )
-
-
 def heltec():
     """Heltec WiFi LoRa 32 V3。尺寸取自規格書第 14 頁；底面有電池座，所以墊高 5 mm。"""
     z0, z1 = 5.0, 6.6
@@ -154,7 +133,6 @@ def stack_parts():
          (box(0.5, -8, 4.1, 4.5, -4, 5.6), "black"))
     save("SOT23_Adapter", (strip(3), "black"), (pins(row(3), 4.9), "gold"), (box(-1.3, -1.3, SPACER, 6.4, 4.0, 4.1), "green"),
          (box(1.1, 1.3, 4.1, 4.0, 2.7, 5.2), "black"))
-    save("JST_XH_3P", (box(-2.45, -2.4, 0, 7.53, 3.35, 7).cut(box(-1.65, -1.6, 1.5, 6.73, 2.5, 8)), "white"), (pins(row(3), 6), "gold"))
     save("JST_XH_4P", (box(-2.45, -2.4, 0, 10.07, 3.35, 7).cut(box(-1.65, -1.6, 1.5, 9.27, 2.5, 8)), "white"), (pins(row(4), 6), "gold"))
     save("CP_D6.3_P2.54", (pins(row(2), 0.1), "silver"), (cyl(G / 2, 0, 3.15, 0, 11), "black"))
     # 臥式接頭，插頭從板子邊緣插入。高度取自 KiCad 的 JST 模型
@@ -170,7 +148,7 @@ def stack_parts():
         # 排母 8.5 mm 加排針塑膠座 2.5 mm，兩塊板相距 11 mm
         save(f"Socket_1x{n:02d}", (box(-1.27, -1.27, 0, (n - 1) * G + 1.27, 1.27, 8.5), "black"), (pins(row(n), 0.1), "gold"))
         save(f"Pins_Down_1x{n:02d}", (strip(n), "black"), (pins(row(n), 8.5, -1.6), "gold"))
-    for n in (4, 6):
+    for n in (6,):
         wires = None
         for x, _ in row(n):
             w = cyl(x, 0, 0.3, -2.0, 5.0)
@@ -179,7 +157,6 @@ def stack_parts():
 
 
 def main():
-    xiao()
     stack_parts()
     breakout(
         "LSM6DSO32_Module", 9, -2.54, -2.54, 22.86, 15.24, "blue",
