@@ -11,15 +11,22 @@ namespace {
 // 測試用座標，不是真實發射場。
 const int32_t kPadLatE7 = 230000000;
 const int32_t kPadLonE7 = 1202000000;
+bool held = false;
+uint32_t startMs = 0;
 }  // namespace
 
 void begin() {}
 bool simulated() { return true; }
+void holdSimulation() { held = true; }
+void startSimulation(uint32_t nowMs) {
+  held = false;
+  startMs = nowMs;
+}
 void serviceGps(uint32_t) {}
 
 Reading read(uint32_t nowMs) {
-  const avionics::SimulatedSample s =
-      avionics::simulatedFlightAt(nowMs % avionics::kSimulatedFlightLengthMs);
+  const uint32_t elapsed = held ? 0 : (nowMs - startMs) % avionics::kSimulatedFlightLengthMs;
+  const avionics::SimulatedSample s = avionics::simulatedFlightAt(elapsed);
   Reading r = {};
   r.accelValid = r.pressureValid = true;
   r.accelG = r.accel[1] = s.accelG;

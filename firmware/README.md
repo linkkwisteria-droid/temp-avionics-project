@@ -46,6 +46,19 @@ pio run -d firmware/flight -e flight -t upload      # 接上真實感測器
 
 `radio_local.h` 不會進 repo。
 
+### 用兩塊空的 Heltec 練習 GO / NO-GO
+
+不需要感測器與記憶卡。兩塊板**都接好天線、相距 1 公尺以上**再通電。
+
+1. `radio_local.h` 填好頻率、最低功率（-9 dBm）與密碼。
+2. 一塊燒 `flight` 的 `simulated` 版當火箭，另一塊燒 `ground` 並接上四顆按鈕。
+3. 地面螢幕顯示 `READY` 後，用左、右、確認改 `BUZZER`，確認螢幕回覆 `ROCKET: OK`。
+4. 按住 GO 2 秒，火箭變成 `PAD`、綠燈亮。**15 秒後**模擬火箭會自動起飛。
+5. 重新通電再做一次，這次在 15 秒內按 NO-GO，火箭要回到 `CONFIG`，而且不會起飛。
+6. 拔掉地面板天線**之前先斷電**。不可以沒接天線就發射。
+
+這只是低功率桌上測試。目前的 125 kHz 設定不可以加大功率，見 [LoRa 規定](../docs/lora-regulations.md)。
+
 ## 啟用 WiFi
 
 | 板子 | 複製這個檔案 | 沒有它時 |

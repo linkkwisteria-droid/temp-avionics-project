@@ -42,6 +42,8 @@ void configureGps(uint32_t now) {
 }  // namespace
 
 bool simulated() { return false; }
+void holdSimulation() {}
+void startSimulation(uint32_t) {}
 
 void begin() {
   Wire.begin(pins::kI2cSda, pins::kI2cScl, 400000);

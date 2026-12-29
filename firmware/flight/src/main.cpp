@@ -109,10 +109,12 @@ void step(uint32_t now) {
   in.padRequested = padRequested || goOnce;
   const FlightState before = stateMachine.state();
   stateMachine.update(in);
+  const bool goAccepted = goOnce;
   goOnce = false;
   recovery::update(now, stateMachine);
   if (stateMachine.state() != before) {
     Serial.printf("# state %s\n", flightStateName(stateMachine.state()));
+    if (goAccepted && stateMachine.state() == FlightState::Pad) sensors::startSimulation(now);
   }
   flight_log::write(now, stateMachine.state(), reading, altitudeFilter.altitudeM(),
                     altitudeFilter.velocityMps(), sensors::gps(now), readBatteryMv(),
@@ -182,7 +184,7 @@ void saveSettings() {
 // GO 的條件：感測器正常、記憶卡有在記錄、箭身直立不動。
 bool readyForGo() {
   return reading.accelValid && reading.pressureValid && fabsf(reading.accelG - 1.0f) < 0.3f &&
-         flight_log::working();
+         (flight_log::working() || sensors::simulated());  // 模擬版可以只用一塊空板練習
 }
 
 void runCommand(const Command& command) {
@@ -194,6 +196,7 @@ void runCommand(const Command& command) {
       // 正在起飛時狀態機會拒絕，回報 WRONG STATE。
       if (stateMachine.cancelPad(millis())) {
         padRequested = false;
+        sensors::holdSimulation();
         recovery::update(millis(), stateMachine);
         Serial.println("# state CONFIG");
       } else {
@@ -417,7 +420,14 @@ void setup() {
     Serial.printf("# lora init failed, code %d\n", lora_link::lastError());
   }
   beginCommands();
-  if (sensors::simulated()) padRequested = true;  // 模擬時不用等人輸入
+  if (sensors::simulated()) {
+    // 沒有啟用無線指令時自動起飛；有啟用就停在發射架上，等地面站按 GO。
+    if (radioReady && commands->enabled()) {
+      sensors::holdSimulation();
+    } else {
+      padRequested = true;
+    }
+  }
   stateMachine.reset(millis());
   lastStepMs = millis();
 }
