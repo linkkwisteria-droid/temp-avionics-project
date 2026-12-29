@@ -13,7 +13,7 @@ FIT = 0.2  # 每側配合間隙，依印表機試印調整（實測）
 PCB_W, PCB_L, PCB_T = 40.0, 60.0, 1.6
 PCB_HOLE_INSET = 2.0  # 角落孔到板邊（實測）
 STACK_GAP = 11.0  # 兩板相距 = 排母 8.5 + 排針塑膠座 2.5（實測）
-TAIL_GAP = 14.0  # 尾端板到主板，放開關與天線座
+TAIL_GAP = 16.0  # 尾端板到主板，放開關與天線座，還要留同軸線轉彎的空間
 NOSE_GAP = 9.0  # 主板到頭端板，留給 6 條焊線轉彎
 
 # 側軌
@@ -45,11 +45,11 @@ MAIN_TRAY_H, REC_TRAY_H = 4.0, 3.0  # 托盤離板面的高度，要蓋過電阻
 
 # 尾端板開口，(x, y)
 USB_POS, USB_SIZE = (1.27, -12.4), (13.0, 8.0)  # 插頭要伸得進來（實測）
-ANT_POS, ANT_D = (-10.5, -15.0), 6.5  # SMA 穿牆座
+ANT_POS, ANT_D = (0.0, 2.0), 6.5  # SMA 穿牆座，靠近中心線，天線朝箭尾
 SWITCH_D = 6.2  # 小型搖頭開關（實測）
 MAIN_SWITCH_POS, ARM_SWITCH_POS = (-9.0, 12.0), (9.0, 12.0)
 SD_POS, SD_SIZE = (10.1, -0.8), (6.0, 3.6)  # 擋住記憶卡的柱子
-SD_STOP_Z = 17.6  # 柱子高度（實測，要離卡片約 0.5 mm）
+SD_STOP_Z = 19.6  # 柱子高度（實測，要離卡片約 0.5 mm）
 
 DENSITY = 1.27e-3  # PETG，g/mm3
 MASS_BUDGET = 30.0  # g，docs/weight-budget.csv 的外殼與蓋子

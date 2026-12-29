@@ -87,12 +87,13 @@ def components():
         "recovery_pcb": box(-20, 20, IN_Y, OUT_Y, z0, z1),
         # 高度 = 排針座 2.5 + XIAO 1.2 + 接頭 3.9 + Wio 板與模組約 4.4
         "xiao_wio": main_back(-7.65, 10.2, z0 + 1.6, z0 + 24.1, 12.0),
+        # LoRa 的 IPEX 座在遠離 USB 的一端。插頭轉向箭尾，同軸線平貼在模組上方往尾端走
+        "lora_coax": box(-5.2, -2.4, -OUT_Y - 13.8, -OUT_Y - 12.0, z0 - 2, z0 + 23.0),
         "main_resistors": main_back(-15.3, -5.0, z0 + 27.4, z0 + 47.9, 3.0),
         "microsd": main_front(1.1, 19.2, z0 + 5.0, z0 + 24.9, 7.0),
         "sd_card": main_front(4.6, 15.6, z0 + 4.1, z0 + 5.0, 6.0),
         "buzzer": cyl_y(6.0, -IN_Y, -IN_Y + 9.5, bx, bz),
         "charger": main_front(-18.9, -1.5, z0 + 25.0, z0 + 53.0, 7.8),
-        "baro": main_front(0.1, 15.1, z0 + 41.4, z0 + 52.9, 6.5),
         "signal_socket": box(15.2, 17.8, -IN_Y, IN_Y, z0 + 35.1, z0 + 55.4),
         "power_socket": box(15.2, 17.8, -IN_Y, IN_Y, z0 + 24.9, z0 + 35.1),
         "boost": rec_front(-12.9, -4.8, z0 + 32.5, z0 + 45.6, 4.1),
@@ -107,6 +108,7 @@ def components():
         # IMU 晶片在模組正中間，所以模組置中 = 晶片在箭身中心線上
         "imu": box(-12.7, 12.7, -8.89, 8.89, top, top + 6.5),
         "gps": box(-11, 11, -10, 10, GPS_Z + p.DISC_T + 0.5, GPS_Z + p.DISC_T + 7.5),
+        "baro": box(-6.3, 8.8, -21.7, -10.1, top, top + 6.5),
         "magnetometer": box(-6.7, 6.7, 9.3, 22.8, top, top + 6.5),
         # 尾端板內側的零件
         "antenna_jack": cyl(4.0, 0, 10, *p.ANT_POS),
