@@ -222,6 +222,7 @@ python -m ground_station --replay ../simulation/data/nominal_replay.txt --speed 
 - [設計書](docs/design/README.md)：整套系統怎麼分工、為什麼
 - [組裝與接線教學](docs/assembly.md)、[使用說明書](docs/user-manual.md)、[硬體測試表](docs/hardware-tests.md)
 - [採購清單](docs/shopping-list.md)、[任務板與回收介面](docs/recovery-interface.md)
+- [密封後怎麼操作](docs/sealed-operation.md)：無線設定、磁鐵插銷與保險的方案
 - [年度計畫](docs/annual-plan.md)：做什麼、何時做、怎樣算通過
 - [之後的階段](docs/later-phases.md)：追箭、錄影、圖傳的範圍與限制
 - [設計決策](docs/design-decisions.md)：決定了什麼、還有什麼沒決定

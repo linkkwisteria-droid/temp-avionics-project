@@ -53,7 +53,7 @@ python -m ground_station --replay ../simulation/data/nominal_replay.txt --web
 
 ## 火箭端準備
 
-> **密封艙版還不能照這個流程上箭。** `PAD` 要用 USB 輸入，但蓋上艙蓋後就接不到 USB。改法還沒決定，見[設計決策](design-decisions.md)第 0 節。下面的步驟目前只能在桌上、開蓋練習。
+> **密封艙版還不能照這個流程上箭。** `PAD` 要用 USB 輸入，但蓋上艙蓋後就接不到 USB。建議的改法見[密封後怎麼操作](sealed-operation.md)，還沒有做。下面的步驟目前只能在桌上、開蓋練習。
 
 1. 插入 microSD，打開電源。板上白色 LED **慢閃**才是有在記錄。蓋上艙蓋前看螢幕：電池、記憶卡、感測器、GPS、任務板與相機都要正常。
 2. 用 USB 接電腦，開序列埠監看，等狀態變成 `CONFIG`。
