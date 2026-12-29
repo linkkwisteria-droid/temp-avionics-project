@@ -35,7 +35,7 @@
 ```mermaid
 flowchart LR
   subgraph AIR["空中次系統（在火箭上）"]
-    S["感測器<br>IMU、氣壓計、GPS"] --> M["主控板<br>XIAO ESP32S3"]
+    S["感測器<br>IMU、氣壓計、GPS"] --> M["主控板<br>XIAO ESP32S3 Plus"]
     M --> F["機上 microSD<br>完整資料"]
     M --> L["LED 與蜂鳴器<br>顯示狀態"]
     M --> T["LoRa 發射"]
@@ -89,16 +89,16 @@ stateDiagram-v2
 
 | 想法 | 原因 | 狀態 |
 |---|---|---|
-| 主控用 XIAO ESP32S3 + Wio-SX1262 套件 | 體積小，WiFi 與 LoRa 都有 | 暫定，腳位可能不夠 |
+| 主控用 XIAO ESP32S3 + Wio-SX1262 套件 | 體積小，WiFi 與 LoRa 都有 | 暫定；空中建議用腳位較多的 Plus 版 |
 | IMU 選 ±32 g，目前選 LSM6DSO32 | 常見練習模組只有 ±16 g，可能不夠 | 暫定 |
-| 氣壓計選 BMP390，GPS 選 u-blox M10 系列 | 體積小，資料齊全 | 暫定 |
+| 氣壓計選 BMP390，GPS 選 u-blox M10 系列（P1b 先用 BMP280 與 BN-220） | 體積小，資料齊全 | 暫定 |
 | 最高點以氣壓計為主、IMU 輔助 | 上升時 GPS 可能失去訊號 | 已定 |
 | 完整資料存機上，LoRa 只傳摘要 | LoRa 頻寬很小 | 已定 |
 | 開傘由機上自己判斷，不接受無線指令 | 飛行中可能斷訊，也避免誤觸發 | 已定 |
 | 保險開關實體切斷點火電路 | 不能只靠軟體保證安全 | 已定 |
 | 主電源與點火電源分開 | 避免點火時電壓下降，讓主控重開機 | 暫定 |
 
-第一支火箭的箭身內徑是 50 mm，電路板直徑 40 mm，整套目標 120 g。目前估計 119 g，**幾乎沒有餘裕**，所以每次改版都要秤重。
+第一支火箭的箭身內徑是 50 mm，電路板直徑 40 mm，整套目標 120 g。P1b 新版估計 111 g，**餘裕很小**，所以每次改版都要秤重。
 
 ### 安全原則
 
@@ -107,7 +107,7 @@ stateDiagram-v2
 - 點火相關變更至少兩人審查，其中一人要有飛行經驗。
 - 自動測試通過，不代表可以飛行。
 
-預設韌體**沒有任何點火或開傘輸出**。[開傘介面](docs/recovery-interface.md)只是草案，未通過審查前只准接 LED 或燈泡。完整規定見 [SAFETY.md](SAFETY.md)。
+預設韌體**沒有任何點火或開傘輸出**。[回收介面](docs/recovery-interface.md)只是草案，未通過審查前只准接 LED、燈泡或沒有負載的伺服馬達。完整規定見 [SAFETY.md](SAFETY.md)。
 
 ## 目前進度
 
@@ -122,9 +122,9 @@ stateDiagram-v2
 | 地面韌體 | 能編譯：LoRa 接收、控制板 | 實機收發，要等 Q08 |
 | 電腦端程式 | 網頁介面、警示、圖表、追箭、[飛行後分析](ground-software/README.md) | 接上實際控制板 |
 | 飛行模擬 | 使用 UNO12 推力曲線，最高約 48 m，和 OpenRocket 接近 | 由推進組與結構組確認參數 |
-| 電路 | P1a 麵包板接線圖、[P1b 六塊洞洞板](hardware/p1b-perfboard/README.md)原理圖與雙面接線（草稿） | 依[採購清單](docs/shopping-list.md)買零件、核對腳位、接實物 |
+| 電路 | P1a 麵包板接線圖、[P1b 七塊洞洞板](hardware/p1b-perfboard/README.md)原理圖與雙面接線（草稿） | 依[採購清單](docs/shopping-list.md)買零件、核對腳位、接實物 |
 | LoRa 法規 | 已對照 NCC 現行規範，寫成草稿 | 由另一人核對，並詢問 NCC |
-| 開傘介面 | [草案](docs/recovery-interface.md)：IRLZ44N、JST 2P、三路舵機接口；韌體預設關閉 | 決定腳位與通道數，通過安全審查，用 LED 實測 |
+| 回收介面 | [草案](docs/recovery-interface.md)：主板拉出 4 支腳位與獨立電源，可換回收板；通用板有偵測、NMOS、伺服馬達；韌體預設關閉 | 決定腳位與通道數，通過安全審查，用 LED 實測 |
 | 手提箱與支架 | [手提箱排列與面板](mechanical/ground-case/README.md)、[兩個支架](mechanical/brackets/README.md)草稿 | 買齊零件、量尺寸再加工 |
 | 外殼 | [P1b 航電架](mechanical/p1b-enclosure/README.md)草稿（用箭身當外筒），可調尺寸 | 量實物、確認航電艙長度、試印 |
 | 追箭雲台、錄影、圖傳 | 程式與電路草稿，圖傳預設關閉 | 依階段做實機測試 |

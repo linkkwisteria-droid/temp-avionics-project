@@ -8,19 +8,20 @@
 
 | 零件 | 要選的規格 | 數量 | 單價 NT$ |
 |---|---|---|---|
-| [GPS NEO-M8N](https://shopee.tw/product/405745673/22359742356) | 8M 板載天線帶排針 | 1 | 252 |
+| [GPS BN-220](https://shopee.tw/search?keyword=BN-220%20GPS) | 22 × 20 × 6 mm，u-blox M8，含天線與四芯線 | 1 | 待查 |
 | [BMP280 氣壓計](https://shopee.tw/product/405745673/12763534688) | GY-BMP280-3.3 | 2（1 備用） | 15 |
 | [迷你 microSD 模組](https://shopee.tw/product/40164091/46919132726) | 3.3 V、不焊排針 | 2（1 備用） | 6 |
-| [雙面洞洞板](https://shopee.tw/product/405745673/11211450268) | **4 × 6 cm** | 6（3 備用） | 看賣場 |
+| [雙面洞洞板](https://shopee.tw/product/405745673/11211450268) | **4 × 6 cm**，雙面噴錫 | 6（2 備用） | 看賣場 |
+| [雙面洞洞板](https://shopee.tw/search?keyword=%E9%9B%99%E9%9D%A2%E6%B4%9E%E6%B4%9E%E6%9D%BF%205x7) | **5 × 7 cm**，裁成直徑 48 mm 的圓板 | 3（1 備用） | 待查 |
 
-GPS、BMP280、洞洞板是同一家店，店名註明低於 80 元不出貨，可以一起買。
+BMP280 與 4 × 6 cm 洞洞板是同一家店，店名註明低於 80 元不出貨，可以一起買。
 
 ## 2. 主控與 IMU
 
 | 零件 | 數量 | 價格與狀況 |
 |---|---|---|
-| XIAO ESP32S3 + Wio-SX1262，蝦皮分開買：[XIAO](https://shopee.tw/search?keyword=%E7%91%AA%E5%8F%AF%E5%B8%8C%E7%B6%AD%20XIAO%20ESP32S3)、[Wio-SX1262](https://shopee.tw/search?keyword=%E7%91%AA%E5%8F%AF%E5%B8%8C%E7%B6%AD%20Wio-SX1262%20XIAO)（瑪可希維，台中） | 各 2 | NT$249 + NT$199，2026-12-29 在蝦皮看到。要選**板對板接頭版** |
-| [XIAO ESP32S3 + Wio-SX1262 套件（iCShop）](https://www.icshop.com.tw/products/368030801002) | 2 | 約 NT$550 一套，要確認是板對板接頭版 |
+| XIAO ESP32S3 + Wio-SX1262，蝦皮分開買：[XIAO](https://shopee.tw/search?keyword=%E7%91%AA%E5%8F%AF%E5%B8%8C%E7%B6%AD%20XIAO%20ESP32S3)、[Wio-SX1262](https://shopee.tw/search?keyword=%E7%91%AA%E5%8F%AF%E5%B8%8C%E7%B6%AD%20Wio-SX1262%20XIAO)（瑪可希維，台中） | 地面 1；Wio-SX1262 共 2 | NT$249 + NT$199，2026-12-29 在蝦皮看到。要選**板對板接頭版** |
+| [XIAO ESP32S3 + Wio-SX1262 套件（iCShop）](https://www.icshop.com.tw/products/368030801002) | 1（地面） | 約 NT$550 一套，要確認是板對板接頭版 |
 | LSM6DSO32 模組（Adafruit 4692）：[DigiKey](https://www.digikey.tw/en/products/detail/adafruit-industries-llc/4692/13250946) 或 [Adafruit](https://www.adafruit.com/product/4692) | 1 | US$12.50，未含運費；Adafruit 顯示缺貨 |
 
 iCShop、DigiKey 與 Adafruit 的價格與庫存來自搜尋結果，沒有在店家頁面上確認。LSM6DSO32 較難買到，建議先處理。
@@ -38,13 +39,13 @@ iCShop、DigiKey 與 Adafruit 的價格與庫存來自搜尋結果，沒有在�
 | [10 uF 直插積層陶瓷電容](https://shopee.tw/search?keyword=10uF%20%E7%9B%B4%E6%8F%92%20%E7%A9%8D%E5%B1%A4%E9%99%B6%E7%93%B7%E9%9B%BB%E5%AE%B9) | 2 | C2，每塊主控板一顆 |
 | [3 mm LED](https://shopee.tw/search?keyword=3mm%20LED) | 1 包 | D1，另外拿來代替 e-match 做測試 |
 | [3.7 V 500 mAh 鋰電池](https://shopee.tw/search?keyword=3.7V%20500mAh%20%E9%8B%B0%E9%9B%BB%E6%B1%A0%20%E4%BF%9D%E8%AD%B7%E6%9D%BF) | 1 | 要有保護板，不超過 30 × 36 × 6 mm |
-| [小型搖頭開關](https://shopee.tw/search?keyword=%E5%B0%8F%E5%9E%8B%20%E6%90%96%E9%A0%AD%E9%96%8B%E9%97%9C) | 1 | 主開關 |
+| [小型搖頭開關](https://shopee.tw/search?keyword=%E5%B0%8F%E5%9E%8B%20%E6%90%96%E9%A0%AD%E9%96%8B%E9%97%9C) | 2 | SW1 主電源、SW2 保險開關。保險開關的最終型號要經安全審查 |
 | [microSD 卡，32 GB 以下](https://shopee.tw/search?keyword=microSD%2032GB%20%E9%AB%98%E8%80%90%E7%94%A8) | 1 | 要實測能否與 LoRa 共用 SPI |
 | [AWG30 絕緣細線](https://shopee.tw/search?keyword=AWG30%20OK%E7%B7%9A) | 1 捲 | 洞洞板接線 |
-| [2.54 mm 排針與排母](https://shopee.tw/search?keyword=2.54mm%20%E6%8E%92%E9%87%9D%20%E6%8E%92%E6%AF%8D) | 1 包 | 排母只用在桌上測試 |
-| [M2 螺絲與銅柱](https://shopee.tw/search?keyword=M2%20%E8%9E%BA%E7%B5%B2%20%E9%8A%85%E6%9F%B1) | 1 包 | 固定板子與 IMU |
+| [2.54 mm 排針與排母](https://shopee.tw/search?keyword=2.54mm%20%E6%8E%92%E9%87%9D%20%E6%8E%92%E6%AF%8D) | 1 包 | 回收板接頭：排母 1×8 與 1×4 各一；另外用來架高模組 |
+| [M2 螺絲與銅柱](https://shopee.tw/search?keyword=M2%20%E8%9E%BA%E7%B5%B2%20%E9%8A%85%E6%9F%B1) | 1 包 | 要有 6 mm 與 15 mm 銅柱各 4 支 |
 
-> **主控建議換成 XIAO ESP32S3 Plus（待決，D01）。** 尺寸相同、可接同一片 Wio-SX1262，多出的腳位能給開傘介面與舵機用。[Seeed](https://wiki.seeedstudio.com/xiao_esp32s3_getting_started/) 標價 US$7.90。[蝦皮搜尋](https://shopee.tw/search?keyword=XIAO%20ESP32S3%20Plus)，**價格待查**。地面那塊用標準版就夠。
+> **空中那塊要買 XIAO ESP32S3 Plus（建議，待決 D01）。** 尺寸相同、可接同一片 Wio-SX1262，但標準版沒有新主板需要的 GPIO10–13，**不能代替**。[Seeed](https://wiki.seeedstudio.com/xiao_esp32s3_getting_started/) 標價 US$7.90。[蝦皮搜尋](https://shopee.tw/search?keyword=XIAO%20ESP32S3%20Plus)，**價格待查**。地面那塊用標準版就夠。
 
 購物車裡的其他主控**不建議**用在空中：C3、C6 腳位更少；ESP32-S3 SuperMini 接上 LoRa 後不夠用；ESP-32S 開發板要經過降壓晶片，不能直接接 1S 電池。
 
@@ -85,15 +86,19 @@ iCShop、DigiKey 與 Adafruit 的價格與庫存來自搜尋結果，沒有在�
 
 標「待查」的是還沒看到價格，不是缺貨。蝦皮在查價途中要求人工驗證，所以沒有查完。
 
-## 7. 開傘介面板（待安全審查，只做 LED 測試）
+## 7. 回收板與充電（待安全審查，只做 LED 測試）
 
 | 零件 | 數量 | 單價 NT$ | 說明 |
 |---|---|---|---|
-| [IRLZ44N，TO-220](https://shopee.tw/search?keyword=IRLZ44N%20TO-220) | 2 | 6–25 | **不是 IRFZ44N**。TeYuanTong 10 個 NT$60，傑森創工單顆 NT$25 |
-| [JST XH 2.5 mm 2P 公座與母頭線](https://shopee.tw/search?keyword=JST%20XH2.54%202P%20%E5%85%AC%E5%BA%A7%20%E7%AB%AF%E5%AD%90%E7%B7%9A) | 2 組 | 待查 | 賣場常寫成 XH2.54 |
-| [三腳 SPDT 搖頭開關](https://shopee.tw/search?keyword=SPDT%20%E6%90%96%E9%A0%AD%E9%96%8B%E9%97%9C%203%E8%85%B3%20ON-ON) | 1 | 待查 | 保險開關，選 ON-ON；最終型號要經安全審查 |
-| 220 Ω、2.2k、10k 電阻，470 µF 10 V 以上電容，3 mm 紅色 LED | 1、1、4、1、1 | — | |
-| PCA9685 16 路 PWM 模組（選配） | 1 | 100 | 需要三路以上舵機時才買 |
+| [AO3400A，SOT-23](https://shopee.tw/search?keyword=AO3400A%20SOT-23) | 5 | 待查 | NMOS，很小，多買幾顆練焊 |
+| [SOT-23 轉 DIP 轉接板](https://shopee.tw/search?keyword=SOT-23%20%E8%BD%89%E6%8E%A5%E6%9D%BF%20DIP) | 2 | 待查 | 3 腳、2.54 mm。G、S、D 順序用電表確認 |
+| [TP4056 充電保護模組](https://shopee.tw/search?keyword=TP4056%20%E5%85%85%E9%9B%BB%20%E4%BF%9D%E8%AD%B7%20%E6%A8%A1%E7%B5%84) | 1 | 待查 | 要有 B+、B−、OUT+、OUT− 四個焊點，約 28 × 17 mm |
+| [10k 貼片電阻，0603](https://shopee.tw/search?keyword=0603%20%E8%B2%BC%E7%89%87%E9%9B%BB%E9%98%BB%2010K) | 幾顆 | 待查 | 換掉 TP4056 的電流設定電阻。尺寸看實物 |
+| [3.7 V 小鋰電池，120 mAh 以上](https://shopee.tw/search?keyword=3.7V%20150mAh%20%E9%8B%B0%E9%9B%BB%E6%B1%A0%20%E4%BF%9D%E8%AD%B7%E6%9D%BF) | 1 | 待查 | 最大 20 × 24 × 6 mm，要有保護板。放電能力要夠伺服馬達使用 |
+| [JST XH 2.5 mm 3P 公座與母頭線](https://shopee.tw/search?keyword=JST%20XH2.54%203P%20%E5%85%AC%E5%BA%A7%20%E7%AB%AF%E5%AD%90%E7%B7%9A) | 2 組 | 待查 | 回收輸出。賣場常寫成 XH2.54 |
+| [5 V 升壓 U3V16F5](https://www.pololu.com/product/4941) | 1 | 待查 | 伺服馬達要 5 V 時才買 |
+| 1N5819；220 Ω、1k、10k 電阻；220 µF 10 V 電容（直徑 6.3 mm）；紅色 LED | 1；1、2、4；1；1 | – | |
+| [磁力計模組，五腳](https://shopee.tw/search?keyword=QMC5883L%20%E7%A3%81%E5%8A%9B%E8%A8%88%20%E6%A8%A1%E7%B5%84) | 選配 | 待查 | 還沒有程式，可以先不買 |
 
 不要買 e-match。
 

@@ -47,7 +47,8 @@
 ### 1.3 已知限制
 
 - **可自由使用的對外腳位只有 8 支（D0–D7）**，不是 11 支：D8–D10 被 LoRa 的 SPI 占用，只能再接 SPI 裝置。
-- **XIAO ESP32S3 Plus 可以多出腳位（建議，待決）。** 尺寸相同，[Seeed 寫明](https://wiki.seeedstudio.com/xiao_esp32s3_getting_started/)可接 Wio-SX1262。多出的 D16–D19 是 GPIO10、13、12、11，其中 GPIO10 是板上的電池電壓量測（ADC_BAT，分壓比沒有寫）。D11–D15 是 GPIO38–42，**已被 LoRa 占用**。新腳位是背面 1.27 mm 間距的焊點，比較難焊。
+- **空中改用 XIAO ESP32S3 Plus（建議，待決 D01）。** 尺寸相同，[Seeed 寫明](https://wiki.seeedstudio.com/xiao_esp32s3_getting_started/)可接 Wio-SX1262。多出的 D16–D19 是 GPIO10、13、12、11，都是背面 1.27 mm 間距的焊點，比較難焊。D11–D15 是 GPIO38–42，**已被 LoRa 占用**。
+- **Plus 也不能直接讀電池電壓。** 文件把 GPIO10 標成 ADC_BAT，但 [Seeed 論壇](https://forum.seeedstudio.com/t/xiao-esp32s3-plus-adc-bat-on-gpio10/291965)有使用者回報板上沒有分壓電路，所以主板自己接分壓。收到後要用電表確認（**待驗證**）。
 - **標準版 XIAO 讀不到電池電壓。** Seeed 寫明沒有 GPIO 接到電池。要量電壓就得自己接分壓電路，多用 1 支 ADC 腳位。
 - **不要把擴充板的 2.54 mm 排針孔和 XIAO 的 D0–D10 直接對焊。** 擴充板那兩排孔接的是 LoRa 訊號（例如 D0 的位置是 DIO1），和 XIAO 的腳位功能不同。實際疊法待驗證。
 
@@ -66,11 +67,11 @@
 | 電池電壓 | 未列 | 1 |
 | **合計** | **15** | **13，可用只有 8** |
 
-還差 5 支。方案（內建快閃、減少通道、I2C 擴充、換板）的比較列在 [first-issues.md](first-issues.md) 的 I-01。**結論出來前，不分配點火腳位，也不畫含點火的正式主板。** 1.5 的麵包板與 1.6 的洞洞板都不含點火，因此不受影響。
+P1b 改用 Plus 後，可用的從 8 支變成 12 支（建議，待決）。其他方案（內建快閃、減少通道、I2C 擴充、換板）的比較列在 [first-issues.md](first-issues.md) 的 I-01。**結論出來前，不分配點火腳位，也不畫含點火的正式主板。** 1.5 的麵包板與 1.6 的洞洞板都不含點火，因此不受影響。
 
 ### 1.5 P1a 麵包板腳位分配（暫定）
 
-只用於麵包板，對應 [接線圖](../hardware/p1a-breadboard/exports/p1a-breadboard.pdf)。空中韌體的腳位相同，但 P1a 圖上的氣壓計是 BMP390，韌體目前讀的是 P1b 的 BMP280。
+只用於麵包板，對應 [接線圖](../hardware/p1a-breadboard/exports/p1a-breadboard.pdf)。**空中韌體用的是 P1b 腳位**，和這裡不同：電池電壓改到 GPIO10，氣壓計是 BMP280。
 
 | 腳位 | 訊號 | 接到 |
 |---|---|---|
@@ -95,23 +96,30 @@
 
 ### 1.6 P1b 洞洞板腳位分配（暫定）
 
-對應 [P1b 洞洞板](../hardware/p1b-perfboard/README.md)。和 P1a 相同，只多了 microSD。**不含點火腳位。** 空中韌體已使用這些腳位，定義在 `firmware/lib/lora_link/src/board_pins.h`。**還沒有在實機上驗證。**
+對應 [P1b 洞洞板](../hardware/p1b-perfboard/README.md)，主控是 XIAO ESP32S3 **Plus**。定義在 `firmware/lib/lora_link/src/board_pins.h`。**還沒有在實機上驗證。**
 
 | 腳位 | 訊號 | 和 P1a 的差別 |
 |---|---|---|
-| D2 | SD_CS | 原本留空。microSD 的片選，加 10 kΩ 上拉；這是開機設定腳位，要實測能否正常開機 |
+| D0（GPIO1） | IO1 | 原本是 VBAT_SENSE，改給回收板，見 1.8 |
+| D2 | SD_CS | 原本留空。加 10 kΩ 上拉；這是開機設定腳位，要實測能否正常開機 |
 | D8、D9、D10 | SCK、MISO、MOSI | 原本不外接。LoRa 與 microSD 共用，兩者的片選同時只能有一個為低 |
-| D0、D1、D3–D7 | 同 1.5 | 無 |
+| D16（GPIO10） | VBAT_SENSE | 新。220 kΩ + 220 kΩ 分壓，讀值乘 2 |
+| D19、D18、D17（GPIO11、12、13） | IO2、IO3、IO4 | 新。給回收板 |
+| 5V | VUSB | 插 USB 時才有電，供回收電池充電 |
+| D1、D3–D7 | 同 1.5 | 無 |
 
-8 支可用腳位（D0–D7）已全部用完。之後要加開傘功能，仍須先解決 Q03。
-
-**板間接頭**（主板 J3 ↔ 上層板 J4，腳號相同的直接對接）
+**板間焊線**（單芯線焊死，腳號相同的直接對接）
 
 | 腳 | 1 | 2 | 3 | 4 | 5 | 6 |
 |---|---|---|---|---|---|---|
-| 訊號 | 3V3 | GND | GPS_RX | GPS_TX | LED | BUZZER |
+| 主板 J3 ↔ 感測板 J6 | 3V3 | GND | SDA | SCL | GPS_RX | GPS_TX |
+| 感測板 J7 ↔ GPS 板 J9 | 3V3 | GND | GPS_RX | GPS_TX | – | – |
 
-**電池接頭** J1：1 腳正極、2 腳負極。
+**I2C 裝置**：IMU `0x6A`（感測板）、氣壓計 `0x76` 或 `0x77`（主板）、磁力計（感測板，選配，尚無程式，位址依型號）。
+
+**IMU 方向**：水平放在感測板中央，晶片面朝箭頭，所以**箭身軸是 IMU 的 Z 軸**，靜止直立約 +1 g。
+
+**電池接頭**：J1 主電池、J2 回收電池，都是 1 腳正極、2 腳負極。J2 的負極**不是** GND，要經過 U6 的保護電路，不可和 GND 短接。
 
 ### 1.7 地面設備與錄影酬載腳位（暫定）
 
@@ -139,17 +147,21 @@
 | 狀態燈 | D1（GPIO2） | 慢閃是正在錄影，快閃是有問題 |
 | microSD | CS 21、SCK 7、MISO 8、MOSI 9 | 在 Sense 板上，不外接。Seeed 各頁的 CS 寫法不同，**待驗證** |
 
-### 1.8 開傘介面（建議，待決 Q03、Q07）
+### 1.8 回收介面（建議，待決 Q03、Q07）
 
-**點火相關，還沒有通過審查。** 預設韌體沒有使用。說明見[開傘介面](recovery-interface.md)。
+**點火相關，還沒有通過審查。** 說明見[回收介面](recovery-interface.md)。
 
-| J9 腳 | 訊號 | 建議腳位 | 說明 |
-|---|---|---|---|
-| 1 | RECOVERY_FIRE | D0（GPIO1） | 高電位導通；要拆主板 R1、R2、C1，啟用後不再回報電池電壓 |
-| 2 | SERVO1 | GPIO11 | 只有 XIAO ESP32S3 Plus 有；PWM，尚無程式 |
-| 3 | SERVO2 | GPIO12 | 同上 |
-| 4 | SERVO3 | GPIO13 | 同上 |
-| 5 | GND | GND | |
+| 主板 J11 腳 | 訊號 | 腳位 | 通用回收板的用途 | 預設韌體 |
+|---|---|---|---|---|
+| 1、8 | GND | – | | |
+| 2 | 3V3 | – | 只供邏輯 | |
+| 3 | IO1 | GPIO1 | 偵測開關，閉合是低電位 | 輸入、內建上拉，只記錄 |
+| 4 | IO2 | GPIO11 | NMOS，高電位導通 | 不設定 |
+| 5 | IO3 | GPIO12 | 伺服馬達，50 Hz PWM | 不設定 |
+| 6 | IO4 | GPIO13 | 備用 | 不設定 |
+| 7 | 防呆 | – | 不接 | |
+
+電源在主板 J5：1、2 腳 VREC_ARM（3.0–4.2 V，經過保險開關），3、4 腳 GND。送回 IO 的訊號不可超過 3.3 V。
 
 ### 1.9 來源（2026-12-28 查閱）
 
@@ -283,8 +295,10 @@ TLM,1,4660,12345,COAST,41.3,8.1,-0.05,3987,65,,,0,,
 檔名 `FLTnnnn.CSV`，50 Hz，每秒寫實一次，不覆蓋舊檔。
 
 ```
-time_ms,state,ax_g,ay_g,az_g,gx_dps,gy_dps,gz_dps,pressure_pa,temp_c,altitude_m,velocity_mps,lat_e7,lon_e7,gps_alt_m,sats,battery_mv
+time_ms,state,ax_g,ay_g,az_g,gx_dps,gy_dps,gz_dps,pressure_pa,temp_c,altitude_m,velocity_mps,lat_e7,lon_e7,gps_alt_m,sats,battery_mv,detect
 ```
+
+`detect` 是回收板偵測開關：1 閉合、0 斷開。沒插回收板時是 0。箭身加速度在 `az_g`。
 
 ## 5. 狀態機（草案）
 

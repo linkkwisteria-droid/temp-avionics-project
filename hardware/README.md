@@ -3,7 +3,7 @@
 | 位置 | 內容 | 狀態 |
 |---|---|---|
 | [p1a-breadboard/](p1a-breadboard/) | P1a 麵包板接線圖（KiCad 10） | 暫定，尚未接過實物 |
-| [p1b-perfboard/](p1b-perfboard/README.md) | P1b 六塊洞洞板的原理圖與雙面接線（KiCad 10） | 草稿，尚未接過實物 |
+| [p1b-perfboard/](p1b-perfboard/README.md) | P1b 七塊洞洞板的原理圖與雙面接線（KiCad 10） | 草稿，尚未接過實物 |
 
 沒有安裝 KiCad 時，直接看 [PDF](p1a-breadboard/exports/p1a-breadboard.pdf)。
 
@@ -30,7 +30,7 @@
 
 ## 主板
 
-P1b 的開傘電路是獨立的一塊[介面板草案](../docs/recovery-interface.md)，未通過審查前只准接 LED 或燈泡。它不是這裡說的正式主板。
+P1b 主板只拉出腳位與電源，開傘電路在可更換的[回收板草案](../docs/recovery-interface.md)上，未通過審查前只准接 LED、燈泡或沒有負載的伺服馬達。它不是這裡說的正式主板。
 
 **開始正式主板（含開傘）設計的條件**
 - Q03（腳位不足）有結論，且正式腳位表定案。
@@ -38,7 +38,7 @@ P1b 的開傘電路是獨立的一塊[介面板草案](../docs/recovery-interfac
 
 依年度計畫，P1a 用麵包板，P1b 用洞洞板，P1d 才做訂製 PCB。
 
-**已定原則**：回收介面在下層、IMU 鎖在主板（D11）；雙層板用排針導電、M2 銅柱固定（D12）；保險開關實體切斷點火電路（D10）。
+**已定原則**：回收介面在下層、IMU 鎖在主板（D11）；雙層板用排針導電、M2 銅柱固定（D12）；P1b 的做法不同，見[變更建議](../docs/design-decisions.md)；保險開關實體切斷點火電路（D10）。
 
 點火相關電路一律依 [SAFETY.md](../SAFETY.md) 審查。
 

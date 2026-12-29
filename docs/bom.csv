@@ -1,25 +1,26 @@
 item,part_number,description,quantity,unit_price_ntd,source,status,notes
-MCU 與 LoRa 套件,待確認,XIAO ESP32S3 + Wio-SX1262 板對板接頭版,3,,https://wiki.seeedstudio.com/wio_sx1262_with_xiao_esp32s3_kit/,暫定,D01 寫空中與地面各一套；年度計畫預算為兩套空中加一套地面，故列 3，待確認；台灣可買 https://www.icshop.com.tw/products/368030801002
+空中 MCU,XIAO ESP32S3 Plus,主板 U1，另配一片板對板版 Wio-SX1262,2,,https://wiki.seeedstudio.com/xiao_esp32s3_getting_started/,暫定,D01 變更建議；含一塊備用；價格待查
+地面 MCU 與 LoRa 套件,待確認,XIAO ESP32S3 + Wio-SX1262 板對板接頭版,1,,https://wiki.seeedstudio.com/wio_sx1262_with_xiao_esp32s3_kit/,暫定,D01 寫空中與地面各一套；年度計畫預算為兩套空中加一套地面，故列 3，待確認；台灣可買 https://www.icshop.com.tw/products/368030801002
 IMU,LSM6DSO32（模組參考：Adafruit 4692）,±32 g 加速度計與陀螺儀模組,2,,https://www.adafruit.com/product/4692,暫定,D05；量程是否足夠待 Q02
 氣壓計,BMP390（模組參考：Adafruit 4816）,氣壓高度計模組,2,,https://www.adafruit.com/product/4816,暫定,D05；先選 BMP390，MS5611 為備選
 氣壓計（P1b）,GY-BMP280-3.3,BMP280 模組，只能接 3.3 V,2,15,https://shopee.tw/product/405745673/12763534688,暫定,P1b 洞洞板 U3；腳位順序待驗證；價格為 2026-12-29
 GPS 模組,u-blox MAX-M10S（模組待確認）,支援外接主動式天線的 GPS 模組,2,,https://content.u-blox.com/sites/default/files/MAX-M10S_DataSheet_UBX-20035208.pdf,暫定,D06；先選 M10，M8N 為備選。須有 IPEX 天線座並可用 3.3 V
-GPS 模組（P1b）,NEO-M8N 板載天線,38.9 × 25.2 mm，18 g，含陶瓷天線與 SMA,2,252,https://shopee.tw/product/405745673/22359742356,暫定,P1b 洞洞板 U4；選「8M板載天線帶排針」；價格為 2026-12-29
+GPS 模組（P1b）,BN-220,22 × 20 × 6 mm，5.3 g，含陶瓷天線，四線,1,,https://shopee.tw/search?keyword=BN-220%20GPS,暫定,GPS 板 U4；價格待查；線序與鮑率待驗證；確認是 u-blox M8 晶片
 GPS 天線,待確認,主動式陶瓷天線 1575.42 MHz IPEX,2,,,暫定,D06
 LoRa 天線（空中）,待確認,規劃頻段 920–925 MHz,2,,,待決,頻段待 Q08
 LoRa 手持天線（地面）,待確認,定向天線,1,,,待決,頻段待 Q08
 外部快閃,待確認,SPI 快閃記憶體,0,,,待決,P1a 先用內建快閃；是否需要外部快閃待 Q03
 microSD 模組,3.3 V 迷你 Micro SD,6 腳，無電位轉換,2,6,https://shopee.tw/product/40164091/46919132726,暫定,P1b 洞洞板 U5；尺寸待驗證；價格為 2026-12-29
 microSD 卡,待確認,工業級或高耐用型，容量 32 GB 以下,2,,,暫定,P1b；須實測與 LoRa 共用 SPI
-雙面洞洞板,4 × 6 cm,14 × 20 孔，1.6 mm 厚,6,,https://shopee.tw/product/405745673/11211450268,暫定,P1b 三塊加三塊備用；規格要選 4 × 6
+雙面洞洞板,4 × 6 cm,14 × 20 孔，1.6 mm 厚,8,,https://shopee.tw/product/405745673/11211450268,暫定,主板、回收板、兩片圓板、地面 LoRa 板、酬載板，加兩塊備用；圓板要用邊長 50 mm 以上的板子裁；規格要選 4 × 6
 主電池,待確認,1S 鋰電池 500 mAh,2,,,暫定,D09
-總開關與保險開關,待確認,兩者分開；保險開關須實體切斷點火電路,2,,,待決,D10；選型須經安全審查
+總開關與保險開關,待確認,SPST 小型搖頭開關，兩顆分開,2,,,待決,D10；SW1 主電源、SW2 保險開關；選型須經安全審查
 蜂鳴器,待確認,3 V 有源蜂鳴器，電流小於 30 mA,2,,,暫定,D16；P1b 板子配合 12 × 9.5 mm 的尺寸
 NPN 電晶體,2N3904,驅動蜂鳴器,2,,,暫定,P1a 接線圖 Q1
 電阻,220k ×2、330 ×1、1k ×1、10k ×1,每套一組,2,,,暫定,P1a 接線圖 R1、R2、R5–R7；P1b 每套再加 10k ×1（R3）
 電容,100 nF ×1、10 uF ×1,每套一組,2,,,暫定,P1a 接線圖 C1、C2
 狀態 LED,待確認,一般 LED,2,,,暫定,P1a 接線圖 D1
-測試用 LED 與電阻,待確認,代替 e-match 進行所有開傘介面測試,1,,,待採購,SAFETY.md；數量單位為一包
+測試用 LED 與電阻,待確認,代替 e-match 進行所有回收介面測試,1,,,待採購,SAFETY.md；數量單位為一包
 銅柱與螺絲,待確認,M2 銅柱與螺絲,1,,,待採購,D12；數量單位為一包
 M2 沉頭自攻螺絲,待確認,外殼蓋子與電路板固定,20,,,待採購,P1b 航電架，端板另需 M3 螺絲 6 顆（待結構組確認）
 外殼線材,PETG 或 ASA,不可用 PLA 或含碳纖維,1,,,待採購,P1b 航電架；另需少量 TPU 做 USB 塞子
@@ -42,7 +43,11 @@ OLED,SSD1306 0.96 吋,I2C 四腳 0x3C,1,52,,暫定,腳位順序 GND、VCC、SCL�
 2.4 GHz 定向天線,待確認,平板天線約 50 mm,1,,,待決,還沒找到有原廠資料的型號
 錄影酬載主控,XIAO ESP32S3 Sense,含相機與 microSD 座,1,462,,暫定,價格為 2026-12-29 蝦皮瑪可希維
 錄影酬載電池,待確認,1S 鋰電池，有保護板,1,,,待決,容量等電流實測；不可和航電共用
-開傘 MOSFET,IRLZ44NPbF,N 通道 TO-220,2,25,https://www.infineon.com/dgdl/irlz44npbf.pdf?fileId=5546d462533600a40153567217c32725,待決,點火相關；3.3 V 閘極導通電阻無保證，須實測；價格為 2026-12-29
-e-match 插座,JST XH 2P,2.5 mm 腳距 3 A,2,,https://www.jst-mfg.com/product/pdf/eng/eXH.pdf,待決,點火相關；測試只接 LED 或燈泡
-保險開關,待確認,三腳 SPDT ON-ON,1,,,待決,D10；選型須經安全審查
-開傘介面電阻與電容,220 ×1、2.2k ×1、10k ×4、470 uF ×1、紅色 LED ×1,每套一組,1,,,待決,開傘介面板
+回收 NMOS,AO3400A,SOT-23，30 V,2,,https://www.aosmd.com/res/datasheets/AO3400A.pdf,待決,點火相關；另需 SOT-23 轉 DIP 轉接板；價格待查
+回收輸出插座,JST XH 3P,2.5 mm 腳距 3 A，只用 1 與 3 腳,2,,https://www.jst-mfg.com/product/pdf/eng/eXH.pdf,待決,點火相關；測試只接 LED 或燈泡
+回收電池,待確認,1S 鋰電池 120 mAh 以上，最大 20 × 24 × 6 mm,1,,,待決,D09；要能承受負載電流與 0.12 A 充電；價格待查
+充電保護模組,TP4056 含保護 USB 或焊點版,回收電池充電，28 × 17 mm,1,,,待決,主板 U6；設定電阻要換成 10k；價格待查
+5 V 升壓模組,Pololu U3V16F5,伺服馬達電源，13.1 × 8.1 mm,1,,https://www.pololu.com/product/4941,待決,回收板 U8；1S 可直接驅動的伺服馬達不用裝；價格待查
+SOT-23 轉接板,SOT-23 轉 3 腳,2.54 mm 排針,2,,,待決,回收板 Q2；腳序要量；價格待查
+磁力計,待確認,五腳 I2C 模組，最大 13.5 × 13.5 mm,1,,,選配,感測板 U7；尚無程式；D07
+回收介面小零件,220 ×1、1k ×2、10k ×4、220 uF 10 V ×1、1N5819 ×1、紅色 LED ×1,每套一組,1,,,待決,主板 R13、D2 與回收板

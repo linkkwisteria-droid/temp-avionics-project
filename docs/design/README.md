@@ -16,7 +16,7 @@
 ```mermaid
 flowchart LR
   subgraph AIR["火箭"]
-    FC["空中航電<br>XIAO ESP32S3 + LoRa"]
+    FC["空中航電<br>XIAO ESP32S3 Plus + LoRa"]
     CAM["錄影酬載<br>XIAO ESP32S3 Sense"]
   end
   subgraph BOX["手提箱"]
@@ -57,7 +57,7 @@ flowchart LR
 |---|---|
 | LoRa 斷訊 | 機上照常記錄。5 秒後地面警報，雲台最多預測幾秒就停住 |
 | 氣壓計或加速度計沒有讀值 | 遙測旗標告訴地面；自檢沒過就不能進入待發射 |
-| microSD 拔掉或寫滿 | 上層板 LED 改成快閃，遙測旗標告訴地面 |
+| microSD 拔掉或寫滿 | LED 改成快閃，遙測旗標告訴地面 |
 | 筆電當機或 USB 拔掉 | 雲台停在原地，搖桿與熱點照常 |
 | GPS 沒定位 | 雲台改用氣壓高度，假設火箭在發射架正上方 |
 | 相機 WiFi 斷線 | 只少預覽畫面，錄影不受影響 |

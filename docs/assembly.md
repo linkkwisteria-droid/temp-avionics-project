@@ -2,7 +2,7 @@
 
 照順序做，**每一步都通過再往下**。這份教學還沒有人照著做過，發現寫錯請直接開 PR 修正。
 
-先讀 [SAFETY.md](../SAFETY.md)。這份教學**不包含**開傘或點火電路。
+先讀 [SAFETY.md](../SAFETY.md)。回收板的測試另見[回收介面](recovery-interface.md)。
 
 ## 需要的工具
 
@@ -21,21 +21,29 @@
 3. 量 3V3、5V、電池正極各自對 GND，**都不能短路**。
 4. 一次加一個模組，通電測試後再加下一個。
 
-## 1. 空中主板與上層板
+## 1. 空中航電
 
-圖面：[主板](../hardware/p1b-perfboard/exports/p1b-main-wiring.pdf)、[上層板](../hardware/p1b-perfboard/exports/p1b-upper-wiring.pdf)
+圖面：[主板](../hardware/p1b-perfboard/exports/p1b-main-wiring.pdf)、[感測板](../hardware/p1b-perfboard/exports/p1b-sensor-wiring.pdf)、[GPS 板](../hardware/p1b-perfboard/exports/p1b-gps-wiring.pdf)、[回收板](../hardware/p1b-perfboard/exports/p1b-recovery-wiring.pdf)
+
+這是最終版，**模組直接焊死，不用排母**。只有回收板可以拔。焊死後很難拆，所以順序是「先測、再焊」。
+
+**圓板怎麼做**：把洞洞板裁成直徑 48 mm 的圓。[感測板](../hardware/p1b-perfboard/exports/p1b-sensor-wiring.pdf)與 [GPS 板](../hardware/p1b-perfboard/exports/p1b-gps-wiring.pdf)的接線圖是實際大小的 3 倍，縮印成 33.3% 就能當紙型，印完先量直徑是不是 48 mm。先鑽四個 M2 孔，再裁外形，最後用銼刀慢慢修到能放進箭身。戴護目鏡與口罩，玻璃纖維粉塵不要吸入。
 
 | 步驟 | 做法 | 怎樣算通過 |
 |---|---|---|
-| 1 | 只裝 XIAO，燒 `simulated` 版 | USB 出現 `TLM,1,...`，狀態走到 LANDED |
-| 2 | 改燒 `flight` 版，加 IMU | 沒有感測器錯誤；直立時加速度約 1 g |
-| 3 | 加 BMP280 | 拿高約 1 m，高度跟著增加 |
-| 4 | 加 microSD，插卡 | 出現 `# logging to /FLT0001.CSV` |
-| 5 | 接上層板的六條線 | 面板 LED 慢閃 |
-| 6 | 到戶外測 GPS | 幾分鐘內有定位 |
-| 7 | 接電池。**先量極性再接** | 拔掉 USB 仍在運作，電壓讀數和電表相近 |
+| 1 | 用 USB 燒 `simulated` 版到 XIAO（還沒焊） | USB 出現 `TLM,1,...`，狀態走到 LANDED |
+| 2 | 主板焊好線與電阻，**XIAO 焊在背面** | 3V3、5V 對 GND 都沒有短路 |
+| 3 | 改燒 `flight` 版，焊 BMP280 | 拿高約 1 m，高度跟著增加 |
+| 4 | 焊 microSD，插卡 | 出現 `# logging to /FLT0001.CSV` |
+| 5 | 焊感測板，**用夾線暫時**接到主板 | 直立時 `az_g` 約 +1 g。負的代表板子裝反 |
+| 6 | 焊 GPS 板，用夾線接到感測板 | 戶外幾分鐘內有定位 |
+| 7 | U6 換好 10k 電阻，焊上，接電源供應器測試 | 充電電流約 0.12 A，輸出極性正確 |
+| 8 | 接兩顆電池。**先量極性再接** | 拔掉 USB 仍在運作，電壓讀數和電表相近 |
+| 9 | 整組一起測 30 分鐘都正常 | **這時才把夾線換成單芯線焊死** |
 
-上層板 LED 快閃代表沒有在記錄。
+LED 快閃代表沒有在記錄。
+
+**組裝順序**（航電架見 [p1b-enclosure](../mechanical/p1b-enclosure/README.md)）：主板與回收板夾住左右側軌鎖好 → 裝電池托盤 → 裝尾端板與頭端板 → 用 6 mm 銅柱裝感測板 → 用 15 mm 銅柱裝 GPS 板。
 
 ## 2. 地面 LoRa 板
 
