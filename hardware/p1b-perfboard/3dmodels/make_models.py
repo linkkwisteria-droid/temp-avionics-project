@@ -78,8 +78,8 @@ def xiao():
         (box(cx - 2, cy - 5, z1, cx + 5, cy + 2, z1 + 0.9), "black"),
         (box(cx - 1.6, cy - 10.3, z1, cx + 5.9, cy - 7.4, z2), "white"),  # 板對板接頭
         (box(cx - 8.94, cy - 10.77, z2, cx + 8.94, cy + 10.77, z2 + 1.2), "pcb_black"),
-        (box(cx - 5.8, cy - 4.6, z2 + 1.2, cx + 5.8, cy + 7.0, z2 + 3.8), "silver"),  # Wio-SX1262
-        (box(cx - 8.2, cy + 7.6, z2 + 1.2, cx - 5.4, cy + 10.2, z2 + 2.4), "gold"),  # IPEX
+        (box(cx - 5.3, cy - 10.5, z2 + 1.2, cx + 7.1, cy + 0.7, z2 + 3.8), "silver"),  # Wio-SX1262
+        (box(cx + 3.7, cy - 10.0, z2 + 3.8, cx + 6.5, cy - 7.2, z2 + 4.4), "gold"),  # LoRa 的 IPEX 座，在遠離 USB 的一端
         (pins([(2 * G, -2 * G), (2 * G, -3 * G)], SPACER, -2.0), "red"),  # BAT 短線
     )
 

@@ -4,9 +4,9 @@
 
 | 板子 | 內容 | 原理圖 | 接線圖 | 接線表 |
 |---|---|---|---|---|
-| 1 空中主板 | 主控與 LoRa（背面）、氣壓計、microSD、兩顆電池與充電、LED、蜂鳴器 | [PDF](exports/p1b-main-schematic.pdf) | [PDF](exports/p1b-main-wiring.pdf) | [CSV](exports/p1b-main-wiring.csv) |
+| 1 空中主板 | 主控與 LoRa（背面）、microSD、兩顆電池與充電、LED、蜂鳴器 | [PDF](exports/p1b-main-schematic.pdf) | [PDF](exports/p1b-main-wiring.pdf) | [CSV](exports/p1b-main-wiring.csv) |
 | 2 通用回收板 | 偵測輸入、NMOS、伺服馬達。插在主板上，可更換。見[說明](../../docs/recovery-interface.md) | [PDF](exports/p1b-recovery-schematic.pdf) | [PDF](exports/p1b-recovery-wiring.pdf) | [CSV](exports/p1b-recovery-wiring.csv) |
-| 3 水平感測板 | IMU（晶片在正中央）、選配磁力計。直徑 48 mm | [PDF](exports/p1b-sensor-schematic.pdf) | [PDF](exports/p1b-sensor-wiring.pdf) | [CSV](exports/p1b-sensor-wiring.csv) |
+| 3 水平感測板 | IMU（晶片在正中央）、氣壓計、選配磁力計。直徑 48 mm | [PDF](exports/p1b-sensor-schematic.pdf) | [PDF](exports/p1b-sensor-wiring.pdf) | [CSV](exports/p1b-sensor-wiring.csv) |
 | 4 水平 GPS 板 | BN-220，天線朝箭頭。直徑 48 mm | [PDF](exports/p1b-gps-schematic.pdf) | [PDF](exports/p1b-gps-wiring.pdf) | [CSV](exports/p1b-gps-wiring.csv) |
 | 5 地面 LoRa 板 | 主控與 LoRa、LED、蜂鳴器，由 J5 把資料送給控制板 | [PDF](exports/p1b-ground-schematic.pdf) | [PDF](exports/p1b-ground-wiring.pdf) | [CSV](exports/p1b-ground-wiring.csv) |
 | 6 地面控制板 | ESP32-S3-DevKitC-1U、搖桿、按鈕、OLED、舵機、蜂鳴器 | [PDF](exports/p1b-control-schematic.pdf) | [PDF](exports/p1b-control-wiring.pdf) | [CSV](exports/p1b-control-wiring.csv) |
@@ -78,10 +78,10 @@
 
 ```
 箭頭 ↑   GPS 板（水平，天線朝上）
-         感測板（水平，IMU 在正中央）
+         感測板（水平，IMU 在正中央，旁邊是氣壓計）
          ┌ 主電池 ┐
   XIAO → │ 主板 ││ 回收板 │ ← 小電池
-箭尾 ↓   開關、天線座、USB
+箭尾 ↓   開關、USB、LoRa 天線座（正中央，天線朝下）
 ```
 
 1. 模組**直接焊死**。只有回收板用排針排母，再用四角螺絲鎖住，因為只靠排針會震鬆。
@@ -90,9 +90,10 @@
 4. XIAO 背面的 BAT+、BAT− 與 D16–D19 用短線接到旁邊的孔。**接錯會燒板子，通電前用電表量。**
 5. 主板 USB 朝箭尾，J3 朝箭頭。感測板的 J6 和主板 J3 都是 1 腳對 1 腳。
 6. IMU 模組的中心要對準圓板中心。元件面朝箭頭。
-7. J11 第 7 孔堵住、J12 第 7 腳剪掉，防止回收板插反。
-8. U6 的電流設定電阻先換成 10k 再焊。
-9. 測試通過後塗三防漆，避開氣壓計的孔、microSD 與接頭。
+7. LoRa 天線座在 Wio-SX1262 **遠離 USB 的那一端**，所以同軸線要往回折、從模組上方走到箭尾。
+8. J11 第 7 孔堵住、J12 第 7 腳剪掉，防止回收板插反。
+9. U6 的電流設定電阻先換成 10k 再焊。
+10. 測試通過後塗三防漆，避開氣壓計的孔、microSD 與接頭。
 
 ## 焊接順序
 
@@ -105,7 +106,7 @@
 
 - LoRa 與 microSD 共用 SPI。有些 microSD 卡在取消選取後仍占用 MISO，會讓 LoRa 讀到錯誤資料，要實測。
 - D2 是開機設定腳位，這裡用來當 microSD 的片選，並加 10 kΩ 上拉。韌體已支援 microSD，但還沒在實機上驗證。
-- 主板走線很密（約 210 段），新手容易接錯。每條線焊完就量導通。
+- 主板走線很密（約 200 段），新手容易接錯。每條線焊完就量導通。
 - 天線旁邊有電池與充電板，LoRa 與 GPS 的效果要實測。
 - 4 × 6 cm 板的四個角落孔位置是估計值，量過再鑽孔或列印外殼。
 - LoRa 在 Q08 有結論前不發射。
