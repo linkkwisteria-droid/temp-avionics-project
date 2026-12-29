@@ -1,0 +1,7 @@
+board,side,net,holes
+p1b-sensor,back (B.Cu),GND,E3(J7.2) - A8(C3.2) - E10(U2.GND) - E12(J6.2)
+p1b-sensor,back (B.Cu),SDA,F3(J7.3) - G10(U2.SDA) - F12(J6.3)
+p1b-sensor,back (B.Cu),GPS_RX,H3(J7.5) - H12(J6.5)
+p1b-sensor,back (B.Cu),GPS_TX,I3(J7.6) - I12(J6.6)
+p1b-sensor,front (F.Cu),+3V3,D3(J7.1) - A7(C3.1) - C10(U2.VIN) - D12(J6.1)
+p1b-sensor,front (F.Cu),SCL,G3(J7.4) - F10(U2.SCL) - G12(J6.4)

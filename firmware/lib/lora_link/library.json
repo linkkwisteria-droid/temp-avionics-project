@@ -1,0 +1,8 @@
+{
+  "name": "lora_link",
+  "version": "0.1.0",
+  "description": "SX1262 pins, settings and send/receive helpers for the Heltec WiFi LoRa 32 V3",
+  "platforms": "espressif32",
+  "frameworks": "arduino",
+  "dependencies": { "jgromes/RadioLib": "8.0.0" }
+}

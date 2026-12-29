@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NCKU ISP 地面站</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>NCKU ISP 地面站</h1>
+  <span id="sim" class="tag amber" hidden>模擬資料</span>
+  <span id="link"></span>
+  <span id="file"></span>
+</header>
+<div id="alarm" role="alert" hidden><span id="alarm-text"></span><button data-command="silence">消音</button></div>
+<main>
+  <section class="flight" aria-label="飛行狀態">
+    <ol id="phases"></ol>
+    <div class="hero"><span id="altitude">--</span><small>m</small></div>
+    <dl id="gauges"></dl>
+  </section>
+  <section class="chart" aria-label="高度圖">
+    <h2>高度（m）</h2>
+    <svg id="plot" tabindex="0" role="img" aria-label="高度隨時間變化，完整數值在存檔的 CSV"></svg>
+    <div id="tip" hidden></div>
+  </section>
+  <section class="video">
+    <h2>圖傳</h2>
+    <div class="screen"><img id="video" src="video.mjpg" alt="火箭相機畫面"><p id="no-video">沒有影像</p></div>
+  </section>
+  <section class="tracker">
+    <h2>追箭雲台 <span id="mode" class="tag"></span></h2>
+    <div class="dials">
+      <svg id="pan" viewBox="0 0 200 118" role="img" aria-label="左右角度"></svg>
+      <svg id="tilt" viewBox="0 0 118 118" role="img" aria-label="上下角度"></svg>
+    </div>
+    <p id="aim"></p>
+    <div class="buttons">
+      <button data-command="mode" data-value="AUTO">自動追箭</button>
+      <button data-command="mode" data-value="HOLD">停住</button>
+      <button data-command="mode" data-value="HOME">回到正前方</button>
+      <button data-command="set_pad">記住發射架位置</button>
+      <button data-command="mark">標記事件</button>
+    </div>
+  </section>
+  <section class="settings">
+    <h2>設定</h2>
+    <form id="settings"></form>
+  </section>
+  <section class="events">
+    <h2>事件</h2>
+    <ol id="events"></ol>
+  </section>
+</main>
+<p id="message" role="status"></p>
+<script src="app.js"></script>
+</body>
+</html>

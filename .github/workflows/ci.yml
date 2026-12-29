@@ -1,0 +1,66 @@
+# 每次 PR 都自動編譯四份韌體並跑全部測試。
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  firmware:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [flight, ground, control, camera]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.platformio
+          key: pio-${{ runner.os }}-${{ hashFiles('firmware/*/platformio.ini') }}
+      - run: pip install platformio==6.2.0
+      - run: pio run -d firmware/${{ matrix.project }}
+      # 預設不開 WiFi；用範例設定再編一次，確認開啟 WiFi 的程式也沒有壞。
+      - name: Build with example WiFi settings
+        if: matrix.project == 'control' || matrix.project == 'camera'
+        run: |
+          for f in firmware/${{ matrix.project }}/include/*_wifi.example.h; do
+            cp "$f" "${f%.example.h}.h"
+          done
+          pio run -d firmware/${{ matrix.project }}
+
+      # 預設沒有開傘輸出，也不開 WiFi；用範例設定再編一次，確認那段程式也能編譯。
+      - name: Build with example recovery and WiFi settings
+        if: matrix.project == 'flight'
+        run: |
+          cp firmware/flight/include/recovery_local.example.h firmware/flight/include/recovery_local.h
+          cp firmware/flight/include/wifi_secrets.example.h firmware/flight/include/wifi_secrets.h
+          pio run -d firmware/flight
+
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install platformio==6.2.0 -r ground-software/requirements-dev.txt
+      - name: Simulation tests
+        run: python -m pytest
+        working-directory: simulation
+      - name: Ground software tests
+        run: python -m pytest
+        working-directory: ground-software
+      # 重新產生資料再測，確認狀態機和目前的模擬程式相符。
+      - run: python simulation/flight_sim.py
+      - name: Firmware unit tests
+        run: pio test -d firmware/tests

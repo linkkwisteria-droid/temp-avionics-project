@@ -1,0 +1,9 @@
+part,estimated_g,measured_g,measured_date,measured_by,notes
+Heltec V3、LoRa 天線,20,,,,Heltec 重量是估計，待秤
+GPS、感測器,9,,,,BN-220 約 5.3 g（賣家資料），其餘估計
+四片板、排針、線,29,,,,
+主電池（500 mAh）,11,,,,
+點火電路與小電池、開關,16,,,,
+密封艙與兩個竹筷座,130,,,,PETG 實心計算（未秤重），見 mechanical/avionics-capsule；舊的開放式航電架約 22 g
+螺絲、銅柱,12,,,,
+合計,227,,,,已超過目標 120 g，要不要放寬待決；是否含電池待 Q05，目前假設包含
