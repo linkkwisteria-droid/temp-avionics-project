@@ -13,11 +13,12 @@ from pathlib import Path
 from statistics import median
 
 G = 9.80665
-BODY_AXIS = "ay_g"  # 沿箭身的軸，和 firmware/flight/src/real_sensors.cpp 的 kBodyAxis 相同
+BODY_AXIS = "az_g"  # 沿箭身的軸，和 firmware/flight/src/real_sensors.cpp 的 kBodyAxis 相同
 STATES = ("BOOT", "SELF_TEST", "CONFIG", "PAD", "BOOST", "COAST", "DESCENT", "LANDED")
 COLUMNS = (
     "time_ms", "state", "ax_g", "ay_g", "az_g", "gx_dps", "gy_dps", "gz_dps", "pressure_pa",
     "temp_c", "altitude_m", "velocity_mps", "lat_e7", "lon_e7", "gps_alt_m", "sats", "battery_mv",
+    "detect",
 )
 GAP_MS = 100  # 正常每 20 ms 一筆，超過這個間隔就算有缺漏
 ACCEL_LIMIT_G = 31.5  # 量程是 ±32 g，接近上限代表可能已經截掉

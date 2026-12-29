@@ -13,9 +13,10 @@ namespace sensors {
 
 namespace {
 
-// IMU 哪一軸沿著箭身、哪個方向朝上。依 P1b 主板的裝法推算，待實機驗證：
+// IMU 哪一軸沿著箭身、哪個方向朝上。IMU 水平放在感測板上、晶片面朝箭頭，
+// 所以是 Z 軸。依裝法推算，待實機驗證：
 // 箭頭朝上靜止時，加速度應該讀到約 +1 g；讀到 -1 g 就把方向改成 -1。
-const int kBodyAxis = 1;
+const int kBodyAxis = 2;
 const float kBodyDirection = 1.0f;
 
 const uint32_t kGpsMaxAgeMs = 3000;

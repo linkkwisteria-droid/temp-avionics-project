@@ -1,7 +1,7 @@
 // 空中端韌體：讀感測器、判斷飛行階段、存 microSD、送出遙測。
 //
-// 不會接收任何無線指令。預設編譯沒有開傘輸出；只有放了 recovery_local.h 才會啟用，
-// 而且目前只准接 LED 或燈泡，見 SAFETY.md。
+// 不會接收任何無線指令。預設編譯沒有回收輸出；只有放了 recovery_local.h 才會啟用，
+// 而且目前只准接 LED、燈泡或沒有負載的伺服馬達，見 SAFETY.md。
 // 進入待發射只能由人用 USB 輸入 PAD，見 firmware/README.md。
 #include <Arduino.h>
 #include <string.h>
@@ -45,8 +45,6 @@ uint32_t telemetryPeriodMs() {
 }
 
 uint16_t readBatteryMv() {
-  // 對輸出腳做類比讀取會改變腳位設定，可能讓開傘輸出失控，所以絕對不能讀。
-  if (recovery::usesBatteryPin()) return 0;
   // 兩顆 220k 分壓，量到的是電池電壓的一半。
   return static_cast<uint16_t>(analogReadMilliVolts(pins::kBatterySense) * 2);
 }
@@ -81,7 +79,8 @@ void step(uint32_t now) {
     Serial.printf("# state %s\n", flightStateName(stateMachine.state()));
   }
   flight_log::write(now, stateMachine.state(), reading, altitudeFilter.altitudeM(),
-                    altitudeFilter.velocityMps(), sensors::gps(now), readBatteryMv());
+                    altitudeFilter.velocityMps(), sensors::gps(now), readBatteryMv(),
+                    recovery::detectClosed());
 }
 
 void sendTelemetry(uint32_t now) {
@@ -141,6 +140,15 @@ void serviceUsbCommands() {
   }
 }
 
+// 桌上測試用：偵測開關一有變化就印出來。
+void reportDetect() {
+  static int last = -1;
+  const int closed = recovery::detectClosed() ? 1 : 0;
+  if (closed == last) return;
+  last = closed;
+  Serial.printf("# recovery detect %s\n", closed ? "closed" : "open");
+}
+
 // 蓋起外殼後靠聲音判斷：待發射每 3 秒短響一次；自檢失敗連續快響；落地長響方便尋找。
 void updateIndicators(uint32_t now) {
   bool buzz = false;
@@ -194,4 +202,5 @@ void loop() {
     sendTelemetry(now);
   }
   updateIndicators(now);
+  reportDetect();
 }

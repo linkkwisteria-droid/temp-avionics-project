@@ -2,7 +2,7 @@
 
 | 資料夾 | 內容 |
 |---|---|
-| `flight/` | 空中端。讀感測器、判斷階段、存 microSD、送遙測。預設沒有開傘輸出，見[開傘介面](../docs/recovery-interface.md) |
+| `flight/` | 空中端。讀感測器、判斷階段、存 microSD、送遙測。預設沒有回收輸出，見[回收介面](../docs/recovery-interface.md) |
 | `ground/` | 地面 LoRa 板。收 LoRa，從 USB 印出，也送給控制板 |
 | `control/` | 地面控制板。雲台、面板、OLED、WiFi 熱點、圖傳轉送 |
 | `camera/` | 錄影酬載。錄到 microSD，可選擇用 WiFi 傳預覽 |

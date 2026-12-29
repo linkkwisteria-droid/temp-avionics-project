@@ -10,6 +10,6 @@ namespace flight_log {
 bool begin();
 bool working();
 void write(uint32_t nowMs, avionics::FlightState state, const sensors::Reading& r, float altitudeM,
-           float velocityMps, const sensors::GpsFix& fix, uint16_t batteryMv);
+           float velocityMps, const sensors::GpsFix& fix, uint16_t batteryMv, bool detectClosed);
 
 }  // namespace flight_log

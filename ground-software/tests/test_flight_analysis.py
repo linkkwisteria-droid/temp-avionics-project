@@ -1,11 +1,12 @@
 import importlib.util
+import re
 import sys
 from pathlib import Path
 
 import pytest
 
 from flight_analysis.__main__ import main
-from flight_analysis.analysis import COLUMNS, analyze, read_log
+from flight_analysis.analysis import BODY_AXIS, COLUMNS, analyze, read_log
 
 REPO = Path(__file__).resolve().parents[2]
 
@@ -27,8 +28,8 @@ def write_log(path, samples=None, state=lambda s: s.phase, pressure=None, tail="
     for s in samples or SIM.simulate():
         pa = 100800.0 * (1 - s.altitude_m / 44330.77) ** (1 / 0.190263) if pressure is None else pressure
         lines.append(
-            f"{s.time_ms},{state(s)},0.010,{s.accel_g:.3f},0.020,1.0,2.0,2.0,{pa:.1f},25.0,"
-            f"{s.altitude_m:.2f},{s.true_velocity_mps:.2f},230000000,1202000000,10.0,9,3900")
+            f"{s.time_ms},{state(s)},0.010,0.020,{s.accel_g:.3f},1.0,2.0,2.0,{pa:.1f},25.0,"
+            f"{s.altitude_m:.2f},{s.true_velocity_mps:.2f},230000000,1202000000,10.0,9,3900,0")
     path.write_text("\n".join(lines) + "\n" + tail, encoding="utf-8")
     return path
 
@@ -103,6 +104,12 @@ def test_report_is_labelled_as_simulated(tmp_path):
     assert main([str(path), "--simulated"]) == 0
     text = path.with_suffix(".html").read_text(encoding="utf-8")
     assert "這是模擬資料" in text and text.count("<svg") == 3
+
+
+def test_body_axis_matches_the_firmware():
+    source = (REPO / "firmware/flight/src/real_sensors.cpp").read_text(encoding="utf-8")
+    axis = int(re.search(r"kBodyAxis = (\d)", source)[1])
+    assert BODY_AXIS == ("ax_g", "ay_g", "az_g")[axis]
 
 
 def test_columns_match_the_firmware():

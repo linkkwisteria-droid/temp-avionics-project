@@ -37,23 +37,25 @@ bool begin() {
   if (!file) return false;
   ok = file.println(
            "time_ms,state,ax_g,ay_g,az_g,gx_dps,gy_dps,gz_dps,pressure_pa,temp_c,altitude_m,"
-           "velocity_mps,lat_e7,lon_e7,gps_alt_m,sats,battery_mv") > 0;
+           "velocity_mps,lat_e7,lon_e7,gps_alt_m,sats,battery_mv,detect") > 0;
   file.flush();
   Serial.printf("# logging to %s\n", name);
   return ok;
 }
 
 void write(uint32_t nowMs, avionics::FlightState state, const sensors::Reading& r, float altitudeM,
-           float velocityMps, const sensors::GpsFix& fix, uint16_t batteryMv) {
+           float velocityMps, const sensors::GpsFix& fix, uint16_t batteryMv,
+           bool detectClosed) {
   if (!ok) return;
   char line[240];
   const int n = snprintf(
       line, sizeof(line),
-      "%lu,%s,%.3f,%.3f,%.3f,%.1f,%.1f,%.1f,%.1f,%.1f,%.2f,%.2f,%ld,%ld,%.1f,%u,%u\n",
+      "%lu,%s,%.3f,%.3f,%.3f,%.1f,%.1f,%.1f,%.1f,%.1f,%.2f,%.2f,%ld,%ld,%.1f,%u,%u,%d\n",
       static_cast<unsigned long>(nowMs), avionics::flightStateName(state), r.accel[0], r.accel[1],
       r.accel[2], r.gyro[0], r.gyro[1], r.gyro[2], r.pressurePa, r.temperatureC, altitudeM,
       velocityMps, static_cast<long>(fix.valid ? fix.latitudeE7 : 0),
-      static_cast<long>(fix.valid ? fix.longitudeE7 : 0), fix.altitudeM, fix.satellites, batteryMv);
+      static_cast<long>(fix.valid ? fix.longitudeE7 : 0), fix.altitudeM, fix.satellites, batteryMv,
+      detectClosed ? 1 : 0);
   if (n <= 0 || n >= static_cast<int>(sizeof(line)) ||
       file.write(reinterpret_cast<const uint8_t*>(line), n) != static_cast<size_t>(n)) {
     ok = false;  // 卡片拔掉或寫滿；由遙測旗標告訴地面
