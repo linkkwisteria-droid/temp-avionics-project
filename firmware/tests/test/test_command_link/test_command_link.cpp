@@ -3,6 +3,7 @@
 
 #include "command_link.h"
 #include "flight_config.h"
+#include "flight_log_name.h"
 #include "ground_menu.h"
 #include "recovery_output.h"
 #include "state_machine.h"
@@ -261,7 +262,7 @@ void test_menu_edits_with_three_buttons() {
   TEST_ASSERT_EQUAL(0, c.value);
   menu.press(MenuKey::Left, s, true, 0, &c);
   menu.press(MenuKey::Left, s, true, 0, &c);
-  TEST_ASSERT_EQUAL_STRING("RADIO PERIOD", menu.name());
+  TEST_ASSERT_EQUAL_STRING("ROCKET WIFI", menu.name());
 }
 
 void test_menu_does_not_send_when_locked_or_forgotten() {
@@ -303,6 +304,56 @@ void test_go_button() {
   TEST_ASSERT_EQUAL(0, feed(b, true, FlightState::Boost, now, 5000, &c));
 }
 
+void test_wifi_only_in_config_and_landed_and_blocks_go() {
+  RocketSettings s = defaultRocketSettings();
+  TEST_ASSERT_FALSE(s.wifi);
+  for (int i = 0; i < kFlightStateCount; ++i) {
+    const FlightState state = static_cast<FlightState>(i);
+    const bool allowed = state == FlightState::Config || state == FlightState::Landed;
+    s.wifi = false;
+    TEST_ASSERT_TRUE((applyCommand({CommandId::Wifi, 1}, state, true, &s) == CommandResult::Applied) == allowed);
+    TEST_ASSERT_EQUAL(allowed, s.wifi);
+  }
+  s.wifi = true;
+  TEST_ASSERT_TRUE(applyCommand({CommandId::Go, 0}, FlightState::Config, true, &s) == CommandResult::NotReady);
+  TEST_ASSERT_TRUE(applyCommand({CommandId::Wifi, 2}, FlightState::Config, true, &s) == CommandResult::BadValue);
+  TEST_ASSERT_TRUE(applyCommand({CommandId::Wifi, 0}, FlightState::Config, true, &s) == CommandResult::Applied);
+  TEST_ASSERT_TRUE(applyCommand({CommandId::Go, 0}, FlightState::Config, true, &s) == CommandResult::Applied);
+}
+
+void test_wifi_state_reaches_ground_and_menu_works_after_landing() {
+  Rocket rocket(7);
+  CommandSender ground(kKey);
+  rocket.status.settings.wifi = true;
+  rocket.status.state = FlightState::Landed;
+  rocket.tell(ground, 0);
+  TEST_ASSERT_TRUE(ground.status().settings.wifi);
+  GroundMenu menu;
+  Command c;
+  TEST_ASSERT_FALSE(menu.editableIn(FlightState::Config));  // 第 0 頁沒有東西可改
+  menu.press(MenuKey::Right, ground.status().settings, false, 0, &c);
+  TEST_ASSERT_TRUE(menu.editableIn(FlightState::Config));
+  TEST_ASSERT_FALSE(menu.editableIn(FlightState::Landed));
+  menu.press(MenuKey::Left, ground.status().settings, false, 0, &c);
+  menu.press(MenuKey::Left, ground.status().settings, false, 0, &c);  // 最後一頁
+  TEST_ASSERT_EQUAL_STRING("ROCKET WIFI", menu.name());
+  TEST_ASSERT_TRUE(menu.editableIn(FlightState::Landed));
+  TEST_ASSERT_FALSE(menu.editableIn(FlightState::Pad));
+  menu.press(MenuKey::Ok, ground.status().settings, true, 0, &c);
+  menu.press(MenuKey::Left, ground.status().settings, true, 0, &c);
+  TEST_ASSERT_TRUE(menu.press(MenuKey::Ok, ground.status().settings, true, 0, &c));
+  TEST_ASSERT_TRUE(c.id == CommandId::Wifi);
+  TEST_ASSERT_EQUAL(0, c.value);
+}
+
+void test_only_flight_log_names_are_accepted() {
+  TEST_ASSERT_TRUE(isFlightLogName("FLT0001.CSV"));
+  const char* const bad[] = {"", "/FLT0001.CSV", "FLT001.CSV", "FLT00x1.CSV", "FLT0001.TXT",
+                             "FLT0001.CSV/", "../0001.CSV", "FLT0001.CSV\r\n"};
+  for (const char* name : bad) TEST_ASSERT_FALSE(isFlightLogName(name));
+  TEST_ASSERT_FALSE(isFlightLogName(nullptr));
+}
+
 int main() {
   UNITY_BEGIN();
   RUN_TEST(test_siphash_matches_reference_vectors);
@@ -322,5 +373,8 @@ int main() {
   RUN_TEST(test_menu_edits_with_three_buttons);
   RUN_TEST(test_menu_does_not_send_when_locked_or_forgotten);
   RUN_TEST(test_go_button);
+  RUN_TEST(test_wifi_only_in_config_and_landed_and_blocks_go);
+  RUN_TEST(test_wifi_state_reaches_ground_and_menu_works_after_landing);
+  RUN_TEST(test_only_flight_log_names_are_accepted);
   return UNITY_END();
 }

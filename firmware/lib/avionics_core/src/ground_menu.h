@@ -15,10 +15,13 @@ class GroundMenu {
   GroundMenu() : page_(0), editing_(false), value_(0), touchedMs_(0) {}
 
   // current 是火箭回報的設定。回傳 true 代表要送出 out。
-  // canEdit：有連上火箭，而且火箭在 CONFIG。
+  // canEdit：有連上火箭，而且 editableIn() 是 true。
   bool press(MenuKey key, const RocketSettings& current, bool canEdit, uint32_t nowMs, Command* out);
   // 改到一半就走開，超過 20 秒自動放棄，不會送出。
   void tick(bool canEdit, uint32_t nowMs);
+
+  // 這一頁在火箭目前的狀態能不能改。WiFi 落地後也能開，其他只有 CONFIG。
+  bool editableIn(FlightState state) const;
 
   int page() const { return page_; }
   bool editing() const { return editing_; }

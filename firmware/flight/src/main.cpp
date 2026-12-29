@@ -1,6 +1,7 @@
 // 空中端韌體：讀感測器、判斷飛行階段、存 microSD、送出遙測。
 //
-// 無線指令只有 GO、NO-GO 與幾項設定，只在 CONFIG 與 PAD 接收，起飛後就不再聽。
+// 無線指令只有 GO、NO-GO 與幾項設定，起飛到落地之間不接收。
+// WiFi 平常關閉，只有在 CONFIG 或落地後收到指令才打開，用來下載紀錄。
 // 沒有任何指令能直接打開回收輸出。沒有設定 LORA_COMMAND_KEY 時整個功能關閉。
 // 預設編譯沒有回收輸出；只有放了 recovery_local.h 才會啟用，
 // 而且目前只准接 LED、燈泡或沒有負載的伺服馬達，見 SAFETY.md。
@@ -23,6 +24,7 @@
 #include "status_display.h"
 #include "telemetry_packet.h"
 #include "units.h"
+#include "wifi_files.h"
 
 using namespace avionics;
 
@@ -61,6 +63,11 @@ bool radioReady = false;
 uint16_t sequence = 0;
 uint32_t lastStepMs = 0;
 uint32_t lastTelemetryMs = 0;
+
+// 只有這兩個狀態可以開 WiFi；一離開就自動關閉（D02）。
+bool wifiAllowed() {
+  return stateMachine.state() == FlightState::Config || stateMachine.state() == FlightState::Landed;
+}
 
 bool onGround() { return stateMachine.state() < FlightState::Boost; }
 
@@ -188,6 +195,7 @@ bool readyForGo() {
 }
 
 void runCommand(const Command& command) {
+  settings.wifi = wifi_files::active();
   lastResult = applyCommand(command, stateMachine.state(), readyForGo(), &settings);
   if (lastResult == CommandResult::Applied) {
     if (command.id == CommandId::Go) {
@@ -204,6 +212,12 @@ void runCommand(const Command& command) {
       }
     } else if (command.id == CommandId::CameraTest) {
       payloadTest = settings.cameraTest;  // 只是現在試一下，不存起來
+    } else if (command.id == CommandId::Wifi) {
+      if (!settings.wifi) {
+        wifi_files::stop();
+      } else if (padRequested || !wifi_files::start(millis())) {
+        lastResult = CommandResult::NotReady;
+      }
     } else {
       saveSettings();
       if (command.id == CommandId::Quality) qualityDue = true;
@@ -216,7 +230,8 @@ void runCommand(const Command& command) {
 void serviceCommands(uint32_t now) {
   if (!radioReady || !commands->enabled()) return;
   const FlightState state = stateMachine.state();
-  const bool listen = state == FlightState::Config || state == FlightState::Pad;
+  const bool listen = state == FlightState::Config || state == FlightState::Pad ||
+                      state == FlightState::Landed;  // 落地後只收 WiFi 指令
   lora_link::setListening(listen);
   if (!listen) {
     statusDue = false;
@@ -240,6 +255,7 @@ void serviceCommands(uint32_t now) {
   }
   if (!statusDue || static_cast<int32_t>(now - statusDueMs) < 0 || lora_link::isSending()) return;
   settings.cameraTest = payloadTest;
+  settings.wifi = wifi_files::active();
   const RocketStatus status = {commands->session(), commands->lastCounter(), lastResult, state, settings};
   uint8_t packet[kStatusSize];
   encodeStatus(status, kCommandKey, packet);
@@ -261,7 +277,9 @@ void serviceUsbCommands() {
     }
     buffer[length] = '\0';
     length = 0;
-    if (strcmp(buffer, "PAD") == 0) {
+    if (strcmp(buffer, "PAD") == 0 && wifi_files::active()) {
+      Serial.println("# pad rejected: wifi is on");
+    } else if (strcmp(buffer, "PAD") == 0) {
       padRequested = true;
       Serial.println("# pad requested");
     } else if (strcmp(buffer, "RESET") == 0 && (onGround() || stateMachine.state() == FlightState::Landed)) {
@@ -438,6 +456,7 @@ void loop() {
   serviceCommands(now);
   sensors::serviceGps(now);
   serviceUsbCommands();
+  wifi_files::service(now, wifiAllowed());
   if (now - lastStepMs >= kStepMs) step(now);
   // 設定回覆還在送時先等它送完，不要丟掉這一包遙測。
   if (now - lastTelemetryMs >= telemetryPeriodMs() && !lora_link::isSending()) {

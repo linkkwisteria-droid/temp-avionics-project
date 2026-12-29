@@ -64,8 +64,8 @@ uint32_t rocketHeardMs = 0;
 
 void printStatus() {
   const RocketSettings& s = sender.status().settings;
-  Serial.printf("# rocket settings buzzer=%d camera=%d test=%d quality=%u period=%u\n", s.buzzer,
-                s.camera, s.cameraTest, s.quality, s.periodS);
+  Serial.printf("# rocket settings buzzer=%d camera=%d test=%d quality=%u period=%u wifi=%d\n", s.buzzer,
+                s.camera, s.cameraTest, s.quality, s.periodS, s.wifi);
   // 指令回覆比下一包遙測早到，先更新狀態，GO 的燈才不會慢一拍。
   if (hasPacket) {
     last.state = sender.status().state;
@@ -118,7 +118,7 @@ void request(const Command& command, uint32_t now) {
 void serviceButtons(uint32_t now) {
   static Debounce left(20), right(20), okKey(20);
   const RocketSettings& current = sender.status().settings;
-  const bool canEdit = sender.linked(now) && rocketState(now) == FlightState::Config;
+  const bool canEdit = sender.linked(now) && menu.editableIn(rocketState(now));
   Command command;
   const struct { Debounce& button; int pin; MenuKey key; } keys[] = {
       {left, pins::kGroundLeft, MenuKey::Left},
@@ -199,7 +199,7 @@ void updateDisplay(uint32_t now) {
       snprintf(lines[3], sizeof(lines[3]), "OK = SEND");
     } else {
       snprintf(lines[2], sizeof(lines[2]), "  %s", value);
-      snprintf(lines[3], sizeof(lines[3]), last.state == FlightState::Config ? "OK = CHANGE" : "LOCKED");
+      snprintf(lines[3], sizeof(lines[3]), menu.editableIn(last.state) ? "OK = CHANGE" : "LOCKED");
     }
     commandLine(now, lines[4]);
     status_display::show(menu.name(), lines);
@@ -213,9 +213,12 @@ void updateDisplay(uint32_t now) {
   snprintf(lines[0], sizeof(lines[0]), "ALT %.1f m", last.altitudeM);
   snprintf(lines[1], sizeof(lines[1]), "MAX %.1f m", maxAltitudeM);
   snprintf(lines[2], sizeof(lines[2]), "BAT %.2fV SAT %u", last.batteryMv / 1000.0, last.satellites);
+  // WiFi 開著時 GO 會被拒絕，要讓人看得到原因。
+  const char* const note = !sender.linked(now) ? "" : sender.status().settings.wifi ? " WIFI ON"
+                           : !sender.status().settings.buzzer ? " BUZ OFF" : "";
   snprintf(lines[3], sizeof(lines[3]), "%.0fdBm %lus%s", lastRssi,
            static_cast<unsigned long>((now - lastPacketMs) / 1000),
-           sender.linked(now) && !sender.status().settings.buzzer ? " BUZ OFF" : "");
+           note);
   commandLine(now, lines[4]);
   char title[20];
   snprintf(title, sizeof(title), "%s %s", flightStateName(last.state),

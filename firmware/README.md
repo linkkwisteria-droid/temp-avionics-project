@@ -64,6 +64,7 @@ pio run -d firmware/flight -e flight -t upload      # 接上真實感測器
 | 板子 | 複製這個檔案 | 沒有它時 |
 |---|---|---|
 | 控制板 | `control/include/ground_wifi.example.h` → `ground_wifi.h` | 沒有熱點，其他功能照常 |
+| 火箭 | `flight/include/wifi_secrets.example.h` → `wifi_secrets.h` | 不能用 WiFi 下載紀錄，要開蓋拿記憶卡。有它時平常仍關閉，要用 LoRa 指令打開 |
 | 錄影酬載 | `camera/include/camera_wifi.example.h` → `camera_wifi.h` | 只錄影，不發射任何訊號 |
 
 密碼要改掉。錄影酬載的 WiFi 和 D02 有衝突，**團隊同意前不要在飛行中開啟**。

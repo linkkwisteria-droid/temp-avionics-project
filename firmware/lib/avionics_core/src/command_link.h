@@ -19,6 +19,7 @@ enum class CommandId : uint8_t {
   CameraTest = 5,  // 0 或 1：現在先打開相機檢查，不會存起來
   Quality = 6,     // JPEG 品質 8–40，數字越小畫質越好
   Period = 7,      // 在地面時每幾秒送一次遙測，1–5
+  Wifi = 8,        // 0 或 1：打開 WiFi 下載紀錄，不會存起來。CONFIG 與 LANDED 有效
 };
 
 enum class CommandResult : uint8_t { Applied = 0, WrongState = 1, BadValue = 2, NotReady = 3 };
@@ -36,6 +37,7 @@ struct RocketSettings {
   bool cameraTest;
   uint8_t quality;
   uint8_t periodS;
+  bool wifi;
 };
 
 RocketSettings defaultRocketSettings();

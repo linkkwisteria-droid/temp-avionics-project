@@ -14,11 +14,18 @@ const uint32_t kFlushPeriodMs = 1000;
 File file;
 SPIClass sdSpi(HSPI);  // LoRa 用另一組 SPI，互不影響
 bool ok = false;
+bool cardReady = false;
+char name[20] = "";
 uint32_t lastFlushMs = 0;
 
 }  // namespace
 
 bool working() { return ok; }
+bool mounted() { return cardReady; }
+const char* currentName() { return ok ? name + 1 : ""; }  // 去掉開頭的斜線
+void flush() {
+  if (ok) file.flush();
+}
 
 bool begin() {
   // 任務板的 SPI 裝置和 microSD 共用：先讓它保持未選取，才不會兩個一起回應。
@@ -26,9 +33,9 @@ bool begin() {
   pinMode(pins::kPayloadCs, OUTPUT);
   sdSpi.begin(pins::kSpiSck, pins::kSpiMiso, pins::kSpiMosi, pins::kSdCs);
   if (!SD.begin(pins::kSdCs, sdSpi, 10000000)) return false;
+  cardReady = true;
 
   // 找第一個沒用過的編號，絕不覆蓋以前的飛行資料。
-  char name[20];
   for (int i = 1; i < 10000; ++i) {
     snprintf(name, sizeof(name), "/FLT%04d.CSV", i);
     if (!SD.exists(name)) break;

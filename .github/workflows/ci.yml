@@ -37,11 +37,12 @@ jobs:
           done
           pio run -d firmware/${{ matrix.project }}
 
-      # 預設沒有開傘輸出；用範例設定再編一次，確認那段程式也能編譯。
-      - name: Build with example recovery settings
+      # 預設沒有開傘輸出，也不開 WiFi；用範例設定再編一次，確認那段程式也能編譯。
+      - name: Build with example recovery and WiFi settings
         if: matrix.project == 'flight'
         run: |
           cp firmware/flight/include/recovery_local.example.h firmware/flight/include/recovery_local.h
+          cp firmware/flight/include/wifi_secrets.example.h firmware/flight/include/wifi_secrets.h
           pio run -d firmware/flight
 
   tests:

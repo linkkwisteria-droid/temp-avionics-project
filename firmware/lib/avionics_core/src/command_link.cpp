@@ -60,7 +60,7 @@ const char* commandResultName(CommandResult result) {
   return "?";
 }
 
-RocketSettings defaultRocketSettings() { return {true, true, false, 12, 1}; }
+RocketSettings defaultRocketSettings() { return {true, true, false, 12, 1, false}; }
 
 bool settingsValid(const RocketSettings& s) {
   return s.quality >= kMinJpegQuality && s.quality <= kMaxJpegQuality && s.periodS >= 1 && s.periodS <= 5;
@@ -70,9 +70,17 @@ CommandResult applyCommand(const Command& c, FlightState state, bool ready, Rock
   if (c.id == CommandId::NoGo) {
     return state == FlightState::Pad ? CommandResult::Applied : CommandResult::WrongState;
   }
+  if (c.id == CommandId::Wifi) {
+    // 落地後也能開，這樣不用開蓋就能下載。
+    if (state != FlightState::Config && state != FlightState::Landed) return CommandResult::WrongState;
+    if (c.value > 1) return CommandResult::BadValue;
+    settings->wifi = c.value != 0;
+    return CommandResult::Applied;
+  }
   // 其他指令全部只在 CONFIG 有效，進入 PAD 後就不能再改設定。
   if (state != FlightState::Config) return CommandResult::WrongState;
-  if (c.id == CommandId::Go) return ready ? CommandResult::Applied : CommandResult::NotReady;
+  // WiFi 開著時不能待發射（D02）：要人先關掉，不自動關，才不會中斷下載。
+  if (c.id == CommandId::Go) return ready && !settings->wifi ? CommandResult::Applied : CommandResult::NotReady;
 
   RocketSettings next = *settings;
   switch (c.id) {
@@ -104,7 +112,7 @@ void encodeStatus(const RocketStatus& in, const uint8_t (&key)[kSecretKeySize], 
   out[8] = static_cast<uint8_t>(in.lastResult);
   out[9] = static_cast<uint8_t>(in.state);
   out[10] = static_cast<uint8_t>((in.settings.buzzer ? 1 : 0) | (in.settings.camera ? 2 : 0) |
-                                 (in.settings.cameraTest ? 4 : 0));
+                                 (in.settings.cameraTest ? 4 : 0) | (in.settings.wifi ? 8 : 0));
   out[11] = in.settings.quality;
   out[12] = in.settings.periodS;
   sign(out, kStatusSize, key);
@@ -119,7 +127,8 @@ bool decodeStatus(const uint8_t* in, size_t length, const uint8_t (&key)[kSecret
   out->lastCounter = get16(in + 6);
   out->lastResult = static_cast<CommandResult>(in[8]);
   out->state = static_cast<FlightState>(in[9]);
-  out->settings = {(in[10] & 1) != 0, (in[10] & 2) != 0, (in[10] & 4) != 0, in[11], in[12]};
+  out->settings = {(in[10] & 1) != 0, (in[10] & 2) != 0, (in[10] & 4) != 0, in[11], in[12],
+                   (in[10] & 8) != 0};
   return true;
 }
 

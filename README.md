@@ -136,7 +136,7 @@ stateDiagram-v2
 | 已用軟體測試 | 還需要人用硬體測試 |
 |---|---|
 | 四份韌體編譯，有與沒有 WiFi 設定都編過 | 燒錄與 USB 輸出 |
-| C++ 單元測試 80 項 | 麵包板接線、感測器 I2C 位址 |
+| C++ 單元測試 83 項 | 麵包板接線、感測器 I2C 位址 |
 | 模擬測試 5 項、地面站測試 37 項 | LoRa 收發與距離 |
 | 接線圖規則檢查（ERC）0 錯誤，洞洞板接線檢查（DRC）0 違規 | 續航、搖晃、斷電重啟 |
 | 外殼與手提箱干涉檢查 | 試印、配合度、防水與強度 |
@@ -220,7 +220,7 @@ python -m ground_station --replay ../simulation/data/nominal_replay.txt --speed 
 ### 重要文件
 
 - [設計書](docs/design/README.md)：整套系統怎麼分工、為什麼
-- [組裝與接線教學](docs/assembly.md)、[使用說明書](docs/user-manual.md)、[硬體測試表](docs/hardware-tests.md)
+- [組裝與接線教學](docs/assembly.md)、[使用說明書](docs/user-manual.md)（含發射當天檢查表）、[硬體測試表](docs/hardware-tests.md)
 - [採購清單](docs/shopping-list.md)、[任務板與回收介面](docs/recovery-interface.md)
 - [密封後怎麼操作](docs/sealed-operation.md)：無線設定、磁鐵插銷與保險的方案
 - [年度計畫](docs/annual-plan.md)：做什麼、何時做、怎樣算通過

@@ -24,6 +24,7 @@ const Item kItems[] = {
     {"CAMERA TEST", CommandId::CameraTest, 0, 1},
     {"CAMERA QUALITY", CommandId::Quality, kMinJpegQuality, kMaxJpegQuality},
     {"RADIO PERIOD", CommandId::Period, 1, 5},
+    {"ROCKET WIFI", CommandId::Wifi, 0, 1},
 };
 const int kPages = 1 + static_cast<int>(sizeof(kItems) / sizeof(kItems[0]));
 
@@ -34,6 +35,7 @@ uint8_t valueOf(CommandId id, const RocketSettings& s) {
     case CommandId::CameraTest: return s.cameraTest ? 1 : 0;
     case CommandId::Quality: return s.quality;
     case CommandId::Period: return s.periodS;
+    case CommandId::Wifi: return s.wifi ? 1 : 0;
     default: return 0;
   }
 }
@@ -64,6 +66,12 @@ bool GroundMenu::press(MenuKey key, const RocketSettings& current, bool canEdit,
 
 void GroundMenu::tick(bool canEdit, uint32_t nowMs) {
   if (editing_ && (!canEdit || nowMs - touchedMs_ >= kEditTimeoutMs)) editing_ = false;
+}
+
+bool GroundMenu::editableIn(FlightState state) const {
+  if (page_ == 0) return false;
+  return state == FlightState::Config ||
+         (state == FlightState::Landed && kItems[page_ - 1].id == CommandId::Wifi);
 }
 
 const char* GroundMenu::name() const { return page_ == 0 ? "" : kItems[page_ - 1].name; }
