@@ -111,9 +111,10 @@ def cap():
         s = s.cut(cyl(p.INSERT_D / 2, o - 1, o + BOSS_H, *polar(p.IF_R, a)))
     for a in p.CABLE_ANGLES:
         x, y = polar(p.CABLE_R, a)
-        s = s.cut(cyl(p.CABLE_D / 2, o - 1, floor + 1, x, y)).cut(cyl(p.POT_D / 2, 2.5, floor + 1, x, y))
-    s = s.cut(cyl(p.VENT_D / 2, o - 1, floor + 1)).cut(cyl(p.VENT_SEAT_D / 2, o - 1, o + p.VENT_SEAT_T))
-    return s
+        s = s.cut(cyl(p.CABLE_D / 2, o - 1, floor + 1, x, y)).cut(cyl(p.POT_D / 2, p.POT_Z, floor + 1, x, y))
+    rt, rc = p.VENT_TAP_D / 2, p.VENT_CHAMFER_D / 2
+    depth = (rc - rt) / math.tan(math.radians(30))  # 規格書要求 60 度倒角
+    return s.cut(cyl(rt, o - 1, floor + 1)).cut(cone(rc, rt, o, o + depth))
 
 
 # ---- 內部骨架 ---------------------------------------------------------------
@@ -169,8 +170,9 @@ def plate():
     for a in p.IF_ANGLES:
         x, y = polar(p.IF_R, a)
         s = s.cut(cyl(1.7, -1, t + 1, x, y)).cut(cone(1.7, 3.3, t - 1.7, t + 0.01, x, y))
-    # 十字開口讓線與空氣通過；邊緣的缺口讓線轉到艙的外側
-    s = s.cut(box(-14.5, 14.5, -5, 5, -1, t + 1)).cut(box(-5, 5, -14.5, 14.5, -1, t + 1))
+    # 中間避開透氣閥，十字開口讓線與空氣通過；邊緣的缺口讓線轉到艙的外側
+    s = s.cut(cyl(p.VENT_HEAD_D / 2 + 1, -1, t + 1))
+    s = s.cut(box(-14.5, 14.5, -5, 5, -1, t + 1)).cut(box(-6, 6, -14.5, 14.5, -1, t + 1))
     for sy in (-1, 1):
         y0, y1 = sorted((sy * 19.5, sy * 30))
         s = s.cut(box(-4, 4, y0, y1, -1, t + 1))
@@ -262,6 +264,9 @@ def components():
         "main_battery": box(-bw / 2, bw / 2, -1 - bt, -1, BAT_Z0 + 1, BAT_Z0 + 1 + bl),
         "recovery_battery": box(-rw / 2, rw / 2, 0.5, 0.5 + rt, BAT_Z0 + 6, BAT_Z0 + 6 + rl),
         "lora_antenna": box(17.2, 18.2, -6.5, -0.5, RAIL_Z0 + 3, RAIL_Z0 + 73),
+        "vent": cyl(p.VENT_HEAD_D / 2, -p.SHOULDER_T - p.VENT_HEAD_H, -p.SHOULDER_T).union(
+            cyl(p.VENT_TAP_D / 2 - 0.05, -p.SHOULDER_T, -p.SHOULDER_T + p.VENT_THREAD_L)
+        ),
         "sensor_pcb": octagon(SENSOR_Z),
         "gps_pcb": octagon(GPS_Z),
         "imu": box(-12.7, 12.7, -8.9, 8.9, SENSOR_Z + p.PCB_T, SENSOR_Z + p.PCB_T + 6.5),
@@ -314,6 +319,11 @@ def check(parts, comps, extra):
     for n, s in {**parts, **extra}.items():
         if max_radius(s) > p.BODY_BORE / 2 - 1.5:
             bad.append(f"{n} 離箭身內壁不到 1.5 mm")
+    head = cyl(p.VENT_HEAD_D / 2 + 0.3, 0, p.VENT_HEAD_H)
+    chopstick = cq.Workplane("YZ").circle(p.CHOP_D / 2).extrude(60, both=True).translate((0, 0, p.IF_PLATE + 2 + p.CHOP_D / 2))
+    for n, s in {**extra, "竹筷": chopstick}.items():
+        if n != "seal_test" and volume(head.intersect(s)) > 0.01:
+            bad.append(f"{n} 碰到透氣閥")
     squeeze = 1 - (p.TUBE_ID - p.GROOVE_D) / 2 / p.ORING_CS
     fill = math.pi / 4 * p.ORING_CS**2 / ((p.TUBE_ID - p.GROOVE_D) / 2 * p.GROOVE_W)
     print(f"O 形環壓縮 {squeeze:.0%}、溝槽填滿 {fill:.0%}")

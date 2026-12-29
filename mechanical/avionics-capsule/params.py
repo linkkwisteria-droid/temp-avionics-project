@@ -30,10 +30,15 @@ INSERT_D, INSERT_L = 4.0, 5.6
 # 標準介面：艙的兩端都一樣，4 個 M3 在直徑 28 mm 的圓上
 IF_R, IF_ANGLES = 14.0, (45, 135, 225, 315)
 
-# 蓋子上的線孔（灌環氧樹脂）與透氣膜
-CABLE_R, CABLE_ANGLES = 8.8, (90, 180, 270)
-CABLE_D, POT_D = 5.5, 8.5
-VENT_D, VENT_SEAT_D, VENT_SEAT_T = 2.5, 9.0, 0.6  # 圓形背膠 ePTFE 膜（實測）
+# 蓋子上的兩個線孔，在同一側，共用一個灌環氧樹脂的凹槽
+CABLE_R, CABLE_ANGLES = 12.0, (253, 287)
+CABLE_D, POT_D, POT_Z = 6.0, 8.5, 3.5
+
+# M12 x 1.5 高流量防水透氣閥。尺寸取自 GORE PolyVent High Airflow 規格書，換別牌要改
+# 流量太小時，艙內氣壓跟不上外面，高度會落後，所以不要換成更小的閥
+VENT_TAP_D = 10.5  # 印好後用 M12 x 1.5 絲攻
+VENT_CHAMFER_D = 14.3  # 閥的 O 形環壓在這個倒角上
+VENT_HEAD_D, VENT_HEAD_H, VENT_THREAD_L = 17.0, 5.6, 10.0
 
 # 內部，Z 由開口往箭頭
 PAD = 2.0  # 蓋子和骨架之間的軟墊
