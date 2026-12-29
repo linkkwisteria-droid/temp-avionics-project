@@ -1,0 +1,879 @@
+(kicad_sch (version 20250114) (generator "eeschema") (generator_version "9.0") (uuid "0149f41b-6856-5f16-b5b0-4f0f13e3d345") (paper "A4")
+(title_block (title "P1b 水平板 B：GPS 板（暫定）") (date "2026-12-29") (rev "0.4") (company "NCKU ISP Avionics") (comment 1 "尚未經實機驗證。不可用於飛行。"))
+(lib_symbols
+(symbol "ncku_isp:BN-220_GPS" (pin_names (offset 1.016)) (pin_numbers (hide yes)) (exclude_from_sim no) (in_bom yes) (on_board yes)
+(property "Reference" "U" (at 0 13.97 0) (effects (font (size 1.27 1.27))))
+(property "Value" "BN-220_GPS" (at 0 11.43 0) (effects (font (size 1.27 1.27))))
+(property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(property "Datasheet" "https://www.u-blox.com/en/product/ubx-m8030-series" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(property "Description" "GNSS module 22 x 20 x 6 mm with ceramic antenna (u-blox M8030). Four wires" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(symbol "BN-220_GPS_0_1" (rectangle (start -10.16 10.16) (end 10.16 -10.16) (stroke (width 0.254) (type default)) (fill (type background))))
+(symbol "BN-220_GPS_1_1"
+(pin power_in line (at -12.7 7.62 0) (length 2.54) (name "VCC" (effects (font (size 1.27 1.27)))) (number "VCC" (effects (font (size 1.27 1.27)))))
+(pin power_in line (at -12.7 2.54 0) (length 2.54) (name "GND" (effects (font (size 1.27 1.27)))) (number "GND" (effects (font (size 1.27 1.27)))))
+(pin input line (at -12.7 -2.54 0) (length 2.54) (name "RX" (effects (font (size 1.27 1.27)))) (number "RX" (effects (font (size 1.27 1.27)))))
+(pin output line (at -12.7 -7.62 0) (length 2.54) (name "TX" (effects (font (size 1.27 1.27)))) (number "TX" (effects (font (size 1.27 1.27)))))
+))
+(symbol "power:+3V3"
+		(power global)
+		(pin_numbers
+			(hide yes)
+		)
+		(pin_names
+			(offset 0)
+			(hide yes)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
+		(property "Reference" "#PWR"
+			(at 0 -3.81 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "+3V3"
+			(at 0 3.556 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"+3V3\""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "global power"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "+3V3_0_1"
+			(polyline
+				(pts
+					(xy -0.762 1.27) (xy 0 2.54)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 2.54) (xy 0.762 1.27)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 0) (xy 0 2.54)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "+3V3_1_1"
+			(pin power_in line
+				(at 0 0 90)
+				(length 0)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+(symbol "power:GND"
+		(power global)
+		(pin_numbers
+			(hide yes)
+		)
+		(pin_names
+			(offset 0)
+			(hide yes)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
+		(property "Reference" "#PWR"
+			(at 0 -6.35 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 0 -3.81 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "global power"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "GND_0_1"
+			(polyline
+				(pts
+					(xy 0 0) (xy 0 -1.27) (xy 1.27 -1.27) (xy 0 -2.54) (xy -1.27 -1.27) (xy 0 -1.27)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "GND_1_1"
+			(pin power_in line
+				(at 0 0 270)
+				(length 0)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+(symbol "Device:C"
+		(pin_numbers
+			(hide yes)
+		)
+		(pin_names
+			(offset 0.254)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
+		(property "Reference" "C"
+			(at 0.635 2.54 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "C"
+			(at 0.635 -2.54 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" ""
+			(at 0.9652 -3.81 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Unpolarized capacitor"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "cap capacitor"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "C_*"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "C_0_1"
+			(polyline
+				(pts
+					(xy -2.032 0.762) (xy 2.032 0.762)
+				)
+				(stroke
+					(width 0.508)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.032 -0.762) (xy 2.032 -0.762)
+				)
+				(stroke
+					(width 0.508)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "C_1_1"
+			(pin passive line
+				(at 0 3.81 270)
+				(length 2.794)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -3.81 90)
+				(length 2.794)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+(symbol "Connector_Generic:Conn_01x04"
+		(pin_names
+			(offset 1.016)
+			(hide yes)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
+		(property "Reference" "J"
+			(at 0 5.08 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "Conn_01x04"
+			(at 0 -7.62 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Generic connector, single row, 01x04, script generated (kicad-library-utils/schlib/autogen/connector/)"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "connector"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "Connector*:*_1x??_*"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "Conn_01x04_1_1"
+			(rectangle
+				(start -1.27 3.81)
+				(end 1.27 -6.35)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(rectangle
+				(start -1.27 2.667)
+				(end 0 2.413)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(rectangle
+				(start -1.27 0.127)
+				(end 0 -0.127)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(rectangle
+				(start -1.27 -2.413)
+				(end 0 -2.667)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(rectangle
+				(start -1.27 -4.953)
+				(end 0 -5.207)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at -5.08 2.54 0)
+				(length 3.81)
+				(name "Pin_1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 0 0)
+				(length 3.81)
+				(name "Pin_2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -2.54 0)
+				(length 3.81)
+				(name "Pin_3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -5.08 0)
+				(length 3.81)
+				(name "Pin_4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+(symbol "power:PWR_FLAG"
+		(power global)
+		(pin_numbers
+			(hide yes)
+		)
+		(pin_names
+			(offset 0)
+			(hide yes)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
+		(property "Reference" "#FLG"
+			(at 0 1.905 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "PWR_FLAG"
+			(at 0 3.81 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Special symbol for telling ERC where power comes from"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "flag power"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "PWR_FLAG_0_0"
+			(pin power_out line
+				(at 0 0 90)
+				(length 0)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "PWR_FLAG_0_1"
+			(polyline
+				(pts
+					(xy 0 0) (xy 0 1.27) (xy -1.016 1.905) (xy 0 2.54) (xy 1.016 1.905) (xy 0 1.27)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+)
+(rectangle (start 12 12) (end 118 110) (stroke (width 0.15) (type dash)) (fill (type none)) (uuid "51d57739-5e35-5f62-9925-ce8227514fbb"))
+(text "1 GPS" (exclude_from_sim no) (at 14 14 0) (effects (font (size 1.8 1.8) (bold yes)) (justify left top)) (uuid "e68afd4b-c440-5e94-a1b0-9c87bbd7358d"))
+(symbol (lib_id "ncku_isp:BN-220_GPS") (at 66.04 45.72 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "e08fe267-a536-5573-8f99-86a2b7b2543d")
+(property "Reference" "U4" (at 66.04 31.75 0) (effects (font (size 1.27 1.27))))
+(property "Value" "BN-220（22 × 20 mm）" (at 66.04 34.29 0) (effects (font (size 1.27 1.27))))
+(property "Footprint" "ncku_isp:BN-220" (at 66.04 45.72 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Datasheet" "" (at 66.04 45.72 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(pin "VCC" (uuid "df9a4bb2-868d-56fa-aa78-4b5902885dde"))
+(pin "GND" (uuid "bb7ac744-b5c7-56f0-bfd7-198e983294fb"))
+(pin "RX" (uuid "dc8adc61-9c67-5af2-88d0-00547d11006e"))
+(pin "TX" (uuid "e56c0c42-f7e0-5d6a-848a-edd41c8954ef"))
+(instances (project "p1b-gps" (path "/0149f41b-6856-5f16-b5b0-4f0f13e3d345" (reference "U4") (unit 1)))))
+(wire (pts (xy 53.34 38.1) (xy 43.18 38.1)) (stroke (width 0) (type default)) (uuid "b2329a41-f244-5470-8dc5-2b62e6dcd437"))
+(symbol (lib_id "power:+3V3") (at 43.18 38.1 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "3aaa0fb3-26cb-5eaf-af19-909d2b2e4c0f")
+(property "Reference" "#PWR001" (at 43.18 38.1 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(property "Value" "+3V3" (at 43.18 34.29 0) (effects (font (size 1.27 1.27))))
+(property "Footprint" "" (at 43.18 38.1 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Datasheet" "" (at 43.18 38.1 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(pin "1" (uuid "3f696667-b4f4-59cd-98d1-a10e922da5d4"))
+(instances (project "p1b-gps" (path "/0149f41b-6856-5f16-b5b0-4f0f13e3d345" (reference "#PWR001") (unit 1)))))
+(wire (pts (xy 53.34 43.18) (xy 33.02 43.18)) (stroke (width 0) (type default)) (uuid "123a2b98-5217-5bf5-88ec-33eaf32f2956"))
+(symbol (lib_id "power:GND") (at 33.02 43.18 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "d24221ed-6dc1-541e-9271-fdcf2cbde746")
+(property "Reference" "#PWR002" (at 33.02 43.18 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(property "Value" "GND" (at 33.02 46.99 0) (effects (font (size 1.27 1.27))))
+(property "Footprint" "" (at 33.02 43.18 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Datasheet" "" (at 33.02 43.18 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(pin "1" (uuid "e20262f3-f678-5c84-ab29-49f85e0f32eb"))
+(instances (project "p1b-gps" (path "/0149f41b-6856-5f16-b5b0-4f0f13e3d345" (reference "#PWR002") (unit 1)))))
+(wire (pts (xy 53.34 48.26) (xy 48.26 48.26)) (stroke (width 0) (type default)) (uuid "f26ea56f-4e51-5dde-ae5e-1d7046e5887e"))
+(label "GPS_RX" (at 48.26 48.26 180) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "cb4ca09d-4ad8-5381-accf-fce4f98b2798"))
+(wire (pts (xy 53.34 53.34) (xy 48.26 53.34)) (stroke (width 0) (type default)) (uuid "1d122b79-8a6a-51f4-ae26-bbc074a6e9ef"))
+(label "GPS_TX" (at 48.26 53.34 180) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "b180dfef-069c-5b35-a211-d2e599cf7325"))
+(symbol (lib_id "Device:C") (at 104.14 45.72 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "00e15a1f-620c-5c53-b296-c65cf4b29f9f")
+(property "Reference" "C4" (at 107.95 44.45 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Value" "100nF" (at 107.95 46.99 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Footprint" "ncku_isp:C_P2.54" (at 104.14 45.72 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Datasheet" "" (at 104.14 45.72 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(pin "1" (uuid "be70ac02-f609-529b-bf63-67ef9ec7d90b"))
+(pin "2" (uuid "559daf8e-dd63-57a4-aaa4-5a19990bc25c"))
+(instances (project "p1b-gps" (path "/0149f41b-6856-5f16-b5b0-4f0f13e3d345" (reference "C4") (unit 1)))))
+(wire (pts (xy 104.14 41.91) (xy 104.14 39.37)) (stroke (width 0) (type default)) (uuid "b715890c-0fb4-591a-8f93-81329030f3c6"))
+(symbol (lib_id "power:+3V3") (at 104.14 39.37 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "c3656532-1537-59f0-90cc-c513d3d14fc4")
+(property "Reference" "#PWR003" (at 104.14 39.37 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(property "Value" "+3V3" (at 104.14 35.56 0) (effects (font (size 1.27 1.27))))
+(property "Footprint" "" (at 104.14 39.37 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Datasheet" "" (at 104.14 39.37 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(pin "1" (uuid "8bf8e54d-2302-56cc-99aa-6d69be3ae56a"))
+(instances (project "p1b-gps" (path "/0149f41b-6856-5f16-b5b0-4f0f13e3d345" (reference "#PWR003") (unit 1)))))
+(wire (pts (xy 104.14 49.53) (xy 104.14 52.07)) (stroke (width 0) (type default)) (uuid "7a5bc46c-0e66-542c-86ad-6d217ca4b5a8"))
+(symbol (lib_id "power:GND") (at 104.14 52.07 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "5dcaf141-0306-5dd5-99bd-f4f8026f1445")
+(property "Reference" "#PWR004" (at 104.14 52.07 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(property "Value" "GND" (at 104.14 55.88 0) (effects (font (size 1.27 1.27))))
+(property "Footprint" "" (at 104.14 52.07 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Datasheet" "" (at 104.14 52.07 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(pin "1" (uuid "2d8f054e-0c4f-5864-8747-d2dd85820649"))
+(instances (project "p1b-gps" (path "/0149f41b-6856-5f16-b5b0-4f0f13e3d345" (reference "#PWR004") (unit 1)))))
+(text "GPS 的 RX 接 MCU 的 TX（GPS_RX），TX 接 MCU 的 RX（GPS_TX）。\n天線面朝箭頭，正上方不可有金屬、電池或碳纖維。" (exclude_from_sim no) (at 16 92 0) (effects (font (size 1.27 1.27)) (justify left top)) (uuid "636d1c4a-d96d-5a68-a5f7-11dc8827826d"))
+(rectangle (start 122 12) (end 285 110) (stroke (width 0.15) (type dash)) (fill (type none)) (uuid "653762bd-9737-5503-b174-583c498010ed"))
+(text "2 層間連接（單芯線，焊死）" (exclude_from_sim no) (at 124 14 0) (effects (font (size 1.8 1.8) (bold yes)) (justify left top)) (uuid "5c0f92d5-eb24-509f-bb6e-1bd0fd0890da"))
+(symbol (lib_id "Connector_Generic:Conn_01x04") (at 165.1 43.18 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "5e06ded0-c1b9-587d-b787-4f18e4cb303a")
+(property "Reference" "J9" (at 165.1 33.02 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Value" "焊到感測板 J7" (at 165.1 35.56 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Footprint" "ncku_isp:Joint_1x04" (at 165.1 43.18 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Datasheet" "" (at 165.1 43.18 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(pin "1" (uuid "90e1b78a-7808-5a37-ac34-2e7618ad722c"))
+(pin "2" (uuid "7e9b08de-944b-5770-9ad5-b5f63628455b"))
+(pin "3" (uuid "7fa41777-876b-5903-9390-568c231ad453"))
+(pin "4" (uuid "90027c89-5edb-57a4-bbf5-ea11e2b06530"))
+(instances (project "p1b-gps" (path "/0149f41b-6856-5f16-b5b0-4f0f13e3d345" (reference "J9") (unit 1)))))
+(wire (pts (xy 160.02 40.64) (xy 147.32 40.64)) (stroke (width 0) (type default)) (uuid "f803dee5-a7da-56f0-b079-bd328b350b66"))
+(symbol (lib_id "power:+3V3") (at 147.32 40.64 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "574f6f5a-c8f1-51bd-9a78-a4d45d871de1")
+(property "Reference" "#PWR005" (at 147.32 40.64 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(property "Value" "+3V3" (at 147.32 36.83 0) (effects (font (size 1.27 1.27))))
+(property "Footprint" "" (at 147.32 40.64 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Datasheet" "" (at 147.32 40.64 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(pin "1" (uuid "135eec2c-f16d-5d4d-93e4-427cbcc10556"))
+(instances (project "p1b-gps" (path "/0149f41b-6856-5f16-b5b0-4f0f13e3d345" (reference "#PWR005") (unit 1)))))
+(wire (pts (xy 160.02 43.18) (xy 139.7 43.18)) (stroke (width 0) (type default)) (uuid "8971e6ad-b03a-57e3-bef5-36773bcb8088"))
+(symbol (lib_id "power:GND") (at 139.7 43.18 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "5df0f5a0-08d5-564a-a5d4-7ff70b03f0e3")
+(property "Reference" "#PWR006" (at 139.7 43.18 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(property "Value" "GND" (at 139.7 46.99 0) (effects (font (size 1.27 1.27))))
+(property "Footprint" "" (at 139.7 43.18 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Datasheet" "" (at 139.7 43.18 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(pin "1" (uuid "5eb1b1ac-cf53-5b2a-baec-5c32772cafb1"))
+(instances (project "p1b-gps" (path "/0149f41b-6856-5f16-b5b0-4f0f13e3d345" (reference "#PWR006") (unit 1)))))
+(wire (pts (xy 160.02 45.72) (xy 152.4 45.72)) (stroke (width 0) (type default)) (uuid "90176e82-79f2-51c6-86fa-5debb43bc65f"))
+(label "GPS_RX" (at 152.4 45.72 180) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "449553fa-8bb0-5a82-9a24-c65ae5131199"))
+(wire (pts (xy 160.02 48.26) (xy 152.4 48.26)) (stroke (width 0) (type default)) (uuid "8661e41b-70d9-5362-87ec-0492a89d353e"))
+(label "GPS_TX" (at 152.4 48.26 180) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "bce74903-4acc-534e-a4bf-c1e462087362"))
+(symbol (lib_id "power:+3V3") (at 236.22 45.72 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "6b8e64b7-9d1e-5ec3-8152-799a1a93fcde")
+(property "Reference" "#PWR007" (at 236.22 45.72 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(property "Value" "+3V3" (at 236.22 41.91 0) (effects (font (size 1.27 1.27))))
+(property "Footprint" "" (at 236.22 45.72 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Datasheet" "" (at 236.22 45.72 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(pin "1" (uuid "149fbc6e-f901-5f5e-8b37-c013f83eea6a"))
+(instances (project "p1b-gps" (path "/0149f41b-6856-5f16-b5b0-4f0f13e3d345" (reference "#PWR007") (unit 1)))))
+(wire (pts (xy 236.22 45.72) (xy 236.22 50.8)) (stroke (width 0) (type default)) (uuid "1371191d-41b2-582f-9076-6edf5e64c15a"))
+(wire (pts (xy 236.22 50.8) (xy 241.3 50.8)) (stroke (width 0) (type default)) (uuid "0f4beede-ce40-53eb-b421-385bfd711995"))
+(symbol (lib_id "power:PWR_FLAG") (at 241.3 50.8 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "3faae8c2-d6af-563e-9bee-14acf37f8c44")
+(property "Reference" "#FLG008" (at 241.3 50.8 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(property "Value" "PWR_FLAG" (at 241.3 46.99 0) (effects (font (size 1.27 1.27))))
+(property "Footprint" "" (at 241.3 50.8 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Datasheet" "" (at 241.3 50.8 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(pin "1" (uuid "44a7d606-14dc-5d60-9d8d-734606f87f1c"))
+(instances (project "p1b-gps" (path "/0149f41b-6856-5f16-b5b0-4f0f13e3d345" (reference "#FLG008") (unit 1)))))
+(symbol (lib_id "power:GND") (at 248.92 45.72 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "16c2e421-39a7-5b9f-b19c-11eb1fef322c")
+(property "Reference" "#PWR009" (at 248.92 45.72 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(property "Value" "GND" (at 248.92 49.53 0) (effects (font (size 1.27 1.27))))
+(property "Footprint" "" (at 248.92 45.72 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Datasheet" "" (at 248.92 45.72 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(pin "1" (uuid "462e1fb7-ef46-5ec8-a07e-595f761ae602"))
+(instances (project "p1b-gps" (path "/0149f41b-6856-5f16-b5b0-4f0f13e3d345" (reference "#PWR009") (unit 1)))))
+(symbol (lib_id "power:PWR_FLAG") (at 248.92 45.72 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "4ab1142f-96bc-5342-b2f5-f50e79952877")
+(property "Reference" "#FLG010" (at 248.92 45.72 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(property "Value" "PWR_FLAG" (at 248.92 41.91 0) (effects (font (size 1.27 1.27))))
+(property "Footprint" "" (at 248.92 45.72 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(property "Datasheet" "" (at 248.92 45.72 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+(pin "1" (uuid "92fac7ee-00ed-5769-afe7-c02cbdec8ebc"))
+(instances (project "p1b-gps" (path "/0149f41b-6856-5f16-b5b0-4f0f13e3d345" (reference "#FLG010") (unit 1)))))
+(text "沒有點火或開傘電路。通過 P1b 測試與審查前不可上箭。\n零件與腳位皆為「暫定」；接線前先對照實物絲印。" (exclude_from_sim no) (at 16 118 0) (effects (font (size 1.6 1.6) (bold yes)) (justify left top)) (uuid "f424758b-fe30-594f-9b1f-02f6cb167622"))
+(sheet_instances (path "/" (page "1")))
+(embedded_fonts no))

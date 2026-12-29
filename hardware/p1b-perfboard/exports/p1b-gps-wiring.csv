@@ -1,0 +1,5 @@
+board,side,net,holes
+p1b-gps,back (B.Cu),+3V3,C8(J9.1) - M14(C4.1) - K17(U4.VCC)
+p1b-gps,back (B.Cu),GPS_RX,C10(J9.3) - J17(U4.RX)
+p1b-gps,back (B.Cu),GPS_TX,C11(J9.4) - I17(U4.TX)
+p1b-gps,front (F.Cu),GND,C9(J9.2) - N14(C4.2) - H17(U4.GND)

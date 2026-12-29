@@ -122,52 +122,46 @@ def sense():
     )
 
 
-def gps():
-    gx, z = 5.08 - 12.6, 5.0
-    x1, y0, y1 = gx + 25.2, 4.1, 43.0
-    cx = 5.08
-    posts = [(gx + 2.6, y0 + 2.6), (x1 - 2.6, y0 + 2.6)]
-    post = cyl(*posts[0], 2.2, 0, z).union(cyl(*posts[1], 2.2, 0, z))
-    pcb = box(gx, y0, z, x1, y1, z + 1.6)
-    for h in posts:
-        pcb = pcb.cut(cyl(*h, 1.6, 0, 20))
-    lead = None  # 5 腳接線從 GPS 板邊彎下來焊到洞洞板
-    for x, _ in row(5):
-        w = box(x - 0.32, -0.32, -3, x + 0.32, 0.32, z + 2).union(box(x - 0.32, -0.32, z + 1.6, x + 0.32, 6.5, z + 2.2))
-        lead = w if lead is None else lead.union(w)
-    sma = cq.Workplane("XZ").circle(3.1).extrude(-10).translate((cx, y1, z + 3.6))
-    save(
-        "NEO-M8N",
-        (post, "gold"),
-        (pcb, "blue"),
-        (lead, "gold"),
-        (box(cx - 12.5, y0 + 6.5, z + 1.6, cx + 12.5, y0 + 31.5, z + 5.6), "ceramic"),
-        (box(cx - 10.5, y0 + 8.5, z + 5.6, cx + 10.5, y0 + 29.5, z + 5.7), "silver"),
-        (box(cx - 3.2, y1 - 5, z + 1.6, cx + 3.2, y1, z + 7.0).union(sma), "gold"),
-        (box(cx - 6, y0 + 8, z - 2.4, cx + 6, y0 + 24, z), "silver"),
-    )
-
-
-def recovery_parts():
-    """開傘介面用的 MOSFET 與 JST XH 插座。外形是一般 TO-220 與 XH 的概略尺寸。"""
-    body = box(-2.46, -1.3, 4.0, 7.54, 3.2, 13.0)
-    tab = box(-2.46, 1.9, 13.0, 7.54, 3.2, 19.5).cut(
-        cq.Workplane("XZ").circle(1.8).extrude(9).translate((G, 8, 16.5)))
-    save("TO-220_G-D-S", (pins(row(3), 4.0), "silver"), (body, "black"), (tab, "silver"))
-    shell = box(-2.45, -2.4, 0, 4.99, 3.4, 7).cut(box(-1.65, -1.6, 1.5, 4.19, 2.6, 8))
-    # 直接焊的線：這兩處故意不用插座，避免和 e-match 的插座插錯。
-    save("Wires_2P", *[(cyl(i * G, 0, 0.8, 0.0, 9.0), c) for i, c in enumerate(("red", "black"))])
-    save("JST_XH_2P", (shell, "white"), (pins(row(2), 6), "silver"))
+def stack_parts():
+    """水平板、回收板與板間接頭。"""
+    # BN-220 用雙面膠貼在板子中央，四條線焊到 1 到 4 腳
+    save("BN-220", (box(-5.92, 9.05, 0.5, 16.08, 29.05, 3.0), "pcb_black"), (box(-3.9, 10.0, 3.0, 14.1, 28.0, 7.0), "ceramic"),
+         *[(cyl(i * G, 0, 0.5, 0, 2.0).union(box(i * G - 0.4, 0, 1.2, i * G + 0.4, 9.1, 2.0)), c)
+           for i, c in enumerate(["black", "green", "white", "red"])])
+    save("TP4056", (box(-2.3, -26.6, 3.0, 15.0, 1.2, 4.6), "blue"), (box(1.9, -5.5, 4.6, 10.8, 2.2, 7.8), "silver"),
+         (box(4, -16, 4.6, 8.5, -12, 6.2), "black"),
+         (pins([(0, 0), (5 * G, 0), (0, -10 * G), (2 * G, -10 * G), (3 * G, -10 * G), (5 * G, -10 * G)], 5.2), "gold"))
+    save("U3V16F5", (strip(3), "black"), (pins(row(3), 4.5), "gold"), (box(-1.5, -11.8, SPACER, 6.6, 1.3, 4.1), "green"),
+         (box(0.5, -8, 4.1, 4.5, -4, 5.6), "black"))
+    save("SOT23_Adapter", (strip(3), "black"), (pins(row(3), 4.9), "gold"), (box(-1.3, -1.3, SPACER, 6.4, 4.0, 4.1), "green"),
+         (box(1.1, 1.3, 4.1, 4.0, 2.7, 5.2), "black"))
+    save("JST_XH_3P", (box(-2.45, -2.4, 0, 7.53, 3.35, 7).cut(box(-1.65, -1.6, 1.5, 6.73, 2.5, 8)), "white"), (pins(row(3), 6), "gold"))
+    save("CP_D6.3_P2.54", (pins(row(2), 0.1), "silver"), (cyl(G / 2, 0, 3.15, 0, 11), "black"))
+    for n in (4, 8):
+        # 排母 8.5 mm 加排針塑膠座 2.5 mm，兩塊板相距 11 mm
+        save(f"Socket_1x{n:02d}", (box(-1.27, -1.27, 0, (n - 1) * G + 1.27, 1.27, 8.5), "black"), (pins(row(n), 0.1), "gold"))
+        save(f"Pins_Down_1x{n:02d}", (strip(n), "black"), (pins(row(n), 8.5, -1.6), "gold"))
+    for n in (4, 6):
+        wires = None
+        for x, _ in row(n):
+            w = cyl(x, 0, 0.3, -2.0, 5.0)
+            wires = w if wires is None else wires.union(w)
+        save(f"Joint_1x{n:02d}", (wires, "silver"))
 
 
 def main():
     xiao()
-    gps()
+    stack_parts()
     breakout(
         "LSM6DSO32_Module", 9, -2.54, -2.54, 22.86, 15.24, "blue",
         [(0, 12.7), (20.32, 12.7)], 1.25,
         lambda t: [(box(8.9, 6.5, t, 11.4, 9.5, t + 0.9), "black"),
                    (box(-1.6, 4.9, t, 2.8, 9.0, t + 2.9).union(box(17.5, 4.9, t, 21.9, 9.0, t + 2.9)), "white")],
+    )
+    breakout(
+        "Magnetometer", 5, -1.65, -1.25, 11.81, 12.2, "blue",
+        [(0.5, 10.0), (9.7, 10.0)], 1.2,
+        lambda t: [(box(3.6, 4.5, t, 6.6, 7.5, t + 0.9), "black")],
     )
     breakout(
         "GY-BMP280", 6, -1.15, -1.3, 13.85, 10.2, "purple",
@@ -179,8 +173,8 @@ def main():
         [(-1.2, 2.6), (13.9, 2.6)], 1.0,
         lambda t: [(box(-0.8, 4.2, t, 13.5, 16.7, t + 1.9), "silver"), (box(0.8, 10, t + 0.5, 11.8, 19.5, t + 1.3), "black")],
     )
-    recovery_parts()
-    for n in (3, 4, 5):
+    save("Wires_2P", *[(cyl(i * G, 0, 0.8, 0.0, 9.0), c) for i, c in enumerate(("red", "black"))])
+    for n in (3, 4):
         save(f"Header_1x{n:02d}", (strip(n), "black"), (pins(row(n), 8.5), "gold"))
     devkit()
     sense()
