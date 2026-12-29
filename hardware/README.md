@@ -3,7 +3,9 @@
 | 位置 | 內容 | 狀態 |
 |---|---|---|
 | [p1a-breadboard/](p1a-breadboard/) | P1a 麵包板接線圖（KiCad 10） | 暫定，尚未接過實物 |
-| [p1b-perfboard/](p1b-perfboard/README.md) | P1b 七塊洞洞板的原理圖與雙面接線（KiCad 10） | 草稿，尚未接過實物 |
+| [p1b-perfboard/](p1b-perfboard/README.md) | P1b 六塊洞洞板的原理圖與雙面接線（KiCad 10） | 草稿，尚未接過實物 |
+
+P1a 圖上的主控仍是 XIAO。現在的空中韌體是給 Heltec 用的，**不能直接燒到這張圖的電路**，見[介面定義 1.5](../docs/interfaces.md)。
 
 沒有安裝 KiCad 時，直接看 [PDF](p1a-breadboard/exports/p1a-breadboard.pdf)。
 
@@ -30,7 +32,7 @@
 
 ## 主板
 
-P1b 主板只拉出腳位與電源，開傘電路在可更換的[回收板草案](../docs/recovery-interface.md)上，未通過審查前只准接 LED、燈泡或沒有負載的伺服馬達。它不是這裡說的正式主板。
+P1b 主板只拉出腳位與電源，開傘電路在可更換的[任務板草案](../docs/recovery-interface.md)上，未通過審查前只准接 LED、燈泡或沒有負載的伺服馬達。它不是這裡說的正式主板。
 
 **開始正式主板（含開傘）設計的條件**
 - Q03（腳位不足）有結論，且正式腳位表定案。
