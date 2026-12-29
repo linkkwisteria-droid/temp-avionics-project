@@ -1,4 +1,4 @@
-"""產生 P1b 航電架（滑軌與兩片端板），並檢查零件有沒有互相卡到。
+"""產生 P1b 航電架（側軌、電池托盤與兩片端板），並檢查零件有沒有互相卡到。
 
 執行：python mechanical/p1b-enclosure/enclosure.py
 需要：pip install cadquery（Python 3.13 可用，3.15 目前沒有安裝檔）
@@ -14,12 +14,12 @@ import params as p
 
 OUT = Path(__file__).parent / "exports"
 
-LENGTH = p.TAIL_GAP + 2 * p.PCB_L + p.BOARD_GAP + p.NOSE_GAP
-MAIN_Z = p.TAIL_GAP
-UPPER_Z = MAIN_Z + p.PCB_L + p.BOARD_GAP
-PCB_BACK_Y = p.PCB_FRONT_Y - p.PCB_T
-PLATE_TOP_Y = PCB_BACK_Y - p.STANDOFF_H
-PLATE_BOT_Y = PLATE_TOP_Y - p.PLATE_T
+LENGTH = p.TAIL_GAP + p.PCB_L + p.NOSE_GAP  # 兩片端板內側的距離
+BOARD_Z = p.TAIL_GAP
+IN_Y = p.STACK_GAP / 2  # 兩板內側面
+OUT_Y = IN_Y + p.PCB_T  # 兩板外側面
+SENSOR_Z = LENGTH + p.END_T + p.SENSOR_STANDOFF
+GPS_Z = SENSOR_Z + p.DISC_T + p.GPS_STANDOFF
 
 
 def box(x0, x1, y0, y1, z0, z1):
@@ -42,113 +42,146 @@ def radial(r, angle, z, r0, r1):
 
 
 # ---- 電路板座標轉成箭身座標 -------------------------------------------------
-# 主板倒過來裝：USB 朝尾端，接頭 J3 才會正對上層板的 J4。
+# 主板與回收板方向相同：USB 端朝箭尾，正面都朝 +Y。主板正面對著回收板背面。
 
 
-def main_xz(bx, by):
-    return -(bx - p.PCB_W / 2), MAIN_Z + by
+def hole(col, row):
+    """洞洞板的欄（A = 0）與列（1 = 0）轉成箭身的 x、z。"""
+    return 3.49 + 2.54 * col - p.PCB_W / 2, BOARD_Z + 5.87 + 2.54 * row
 
 
-def upper_xz(bx, by):
-    return bx - p.PCB_W / 2, UPPER_Z + p.PCB_L - by
+def main_front(x0, x1, z0, z1, h):
+    return box(x0, x1, -IN_Y, -IN_Y + h, z0, z1)
 
 
-def part(to_xz, bx0, by0, bx1, by1, height, base=0.0):
-    (xa, za), (xb, zb) = to_xz(bx0, by0), to_xz(bx1, by1)
-    y = p.PCB_FRONT_Y + base
-    return box(min(xa, xb), max(xa, xb), y, y + height, min(za, zb), max(za, zb))
+def main_back(x0, x1, z0, z1, h):
+    return box(x0, x1, -OUT_Y - h, -OUT_Y, z0, z1)
+
+
+def rec_front(x0, x1, z0, z1, h):
+    return box(x0, x1, OUT_Y, OUT_Y + h, z0, z1)
+
+
+def disc(z):
+    x, y, r = p.WIRE_NOTCH
+    d = cyl(p.DISC_D / 2, z, z + p.DISC_T).cut(cyl(r, z - 1, z + 3, x, y))
+    for sx, sy in disc_holes():
+        d = d.cut(cyl(p.CLEAR_M2 / 2, z - 1, z + 3, sx, sy))
+    return d
+
+
+def disc_holes():
+    return [(x, y) for x in (-p.DISC_HOLE, p.DISC_HOLE) for y in (-p.DISC_HOLE, p.DISC_HOLE)]
 
 
 def components():
     """電子零件的佔用空間，只用來檢查干涉，不列印。"""
-    gps_x, gps_z = upper_xz(21.27, 1.0)
-    buz_x, buz_z = upper_xz(7.30, 49.05)
-    return {
-        "main_pcb": box(-20, 20, PCB_BACK_Y, p.PCB_FRONT_Y, MAIN_Z, MAIN_Z + p.PCB_L),
-        "upper_pcb": box(-20, 20, PCB_BACK_Y, p.PCB_FRONT_Y, UPPER_Z, UPPER_Z + p.PCB_L),
+    z0, z1 = BOARD_Z, BOARD_Z + p.PCB_L
+    bx, bz = hole(1.5, 3)
+    mw, ml, mt = p.MAIN_BAT
+    rw, rl, rt = p.REC_BAT
+    my, ry = OUT_Y + p.MAIN_TRAY_H + p.TRAY_T, OUT_Y + p.REC_TRAY_H + p.TRAY_T
+    top = SENSOR_Z + p.DISC_T
+    out = {
+        "main_pcb": box(-20, 20, -OUT_Y, -IN_Y, z0, z1),
+        "recovery_pcb": box(-20, 20, IN_Y, OUT_Y, z0, z1),
         # 高度 = 排針座 2.5 + XIAO 1.2 + 接頭 3.9 + Wio 板與模組約 4.4
-        "xiao_wio": part(main_xz, 2.21, 1.6, 20.01, 24.1, 12.0),
-        "microsd": part(main_xz, 21.16, 5.0, 39.16, 24.95, 7.0),
-        "imu": part(main_xz, 6.03, 26.19, 31.43, 43.97, 6.5),
-        "baro": part(main_xz, 17.58, 47.75, 32.58, 59.25, 6.5),
-        "gps": part(upper_xz, 8.67, 1.0, 33.87, 39.9, 8.6, base=5.0),
-        "gps_sma": cyl(3.2, gps_z, gps_z + 10, gps_x, p.PCB_FRONT_Y + 5 + 4),
-        "buzzer": cyl_y(6.0, p.PCB_FRONT_Y, p.PCB_FRONT_Y + 9.5, buz_x, buz_z),
-        "battery": box(-p.BAT_W / 2, p.BAT_W / 2, PLATE_BOT_Y - p.BAT_T, PLATE_BOT_Y, p.BAT_Z, p.BAT_Z + p.BAT_L),
+        "xiao_wio": main_back(-7.65, 10.2, z0 + 1.6, z0 + 24.1, 12.0),
+        "main_resistors": main_back(-15.3, -5.0, z0 + 27.4, z0 + 47.9, 3.0),
+        "microsd": main_front(1.1, 19.2, z0 + 5.0, z0 + 24.9, 7.0),
+        "sd_card": main_front(4.6, 15.6, z0 + 4.1, z0 + 5.0, 6.0),
+        "buzzer": cyl_y(6.0, -IN_Y, -IN_Y + 9.5, bx, bz),
+        "charger": main_front(-18.9, -1.5, z0 + 25.0, z0 + 53.0, 7.8),
+        "baro": main_front(0.1, 15.1, z0 + 41.4, z0 + 52.9, 6.5),
+        "signal_socket": box(15.2, 17.8, -IN_Y, IN_Y, z0 + 35.1, z0 + 55.4),
+        "power_socket": box(15.2, 17.8, -IN_Y, IN_Y, z0 + 24.9, z0 + 35.1),
+        "boost": rec_front(-12.9, -4.8, z0 + 32.5, z0 + 45.6, 4.1),
+        "servo_cap": cyl_y(3.15, OUT_Y, OUT_Y + 11, hole(6.5, 13)[0], hole(0, 13)[1]),
+        "mosfet": rec_front(5.0, 12.7, z0 + 37.5, z0 + 42.8, 5.2),
+        "output_jst": rec_front(3.9, 13.9, z0 + 48.2, z0 + 54.0, 7.0),
+        "servo_pins": rec_front(-15.3, -7.6, z0 + 50.3, z0 + 52.9, 8.5),
+        "main_battery": box(-mw / 2, mw / 2, -my - mt, -my, z0 + p.MAIN_BAT_Z, z0 + p.MAIN_BAT_Z + ml),
+        "recovery_battery": box(-rw / 2, rw / 2, ry, ry + rt, z0 + p.REC_BAT_Z, z0 + p.REC_BAT_Z + rl),
+        "sensor_pcb": disc(SENSOR_Z),
+        "gps_pcb": disc(GPS_Z),
+        # IMU 晶片在模組正中間，所以模組置中 = 晶片在箭身中心線上
+        "imu": box(-12.7, 12.7, -8.89, 8.89, top, top + 6.5),
+        "gps": box(-11, 11, -10, 10, GPS_Z + p.DISC_T + 0.5, GPS_Z + p.DISC_T + 7.5),
+        "magnetometer": box(-6.7, 6.7, 9.3, 22.8, top, top + 6.5),
+        # 尾端板內側的零件
+        "antenna_jack": cyl(4.0, 0, 10, *p.ANT_POS),
+        "main_switch": box(p.MAIN_SWITCH_POS[0] - 4, p.MAIN_SWITCH_POS[0] + 4, p.MAIN_SWITCH_POS[1] - 3, p.MAIN_SWITCH_POS[1] + 3, 0, 12),
+        "arm_switch": box(p.ARM_SWITCH_POS[0] - 4, p.ARM_SWITCH_POS[0] + 4, p.ARM_SWITCH_POS[1] - 3, p.ARM_SWITCH_POS[1] + 3, 0, 12),
     }
+    for i, (x, y) in enumerate(disc_holes()):
+        out[f"standoff_a{i}"] = cyl(1.9, LENGTH + p.END_T, SENSOR_Z, x, y)
+        out[f"standoff_b{i}"] = cyl(1.9, SENSOR_Z + p.DISC_T, GPS_Z, x, y)
+    return out
 
 
 # ---- 列印件 ----------------------------------------------------------------
 
 
-def post_positions():
-    dx, dz = p.PCB_W / 2 - p.PCB_HOLE_INSET, p.PCB_HOLE_INSET
-    return [(x, z0 + z) for z0 in (MAIN_Z, UPPER_Z) for x in (-dx, dx) for z in (dz, p.PCB_L - dz)]
+def corner_z():
+    return BOARD_Z + p.PCB_HOLE_INSET, BOARD_Z + p.PCB_L - p.PCB_HOLE_INSET
 
 
-def sled():
-    """滑軌。底面是平的，可以平放列印，不需要支撐。"""
-    s = box(-20, 20, PLATE_BOT_Y, PLATE_TOP_Y, p.FIT, LENGTH - p.FIT)
-    margin = p.STANDOFF_D / 2 + 1.5
-    spans = []
-    for z0 in (MAIN_Z, UPPER_Z):
-        spans.append((z0 + p.PCB_HOLE_INSET + margin, z0 + p.PCB_L - p.PCB_HOLE_INSET - margin))
-    for a, b in spans:  # 板邊沒有銅柱的地方不需要材料
-        for x in (-21, p.RAIL_X[1]):
-            s = s.cut(box(x, x + 21 - p.RAIL_X[1], PLATE_BOT_Y - 1, PLATE_TOP_Y + 1, a, b))
-    # 電池背後保留實心：板子背面的焊點不能有機會刺到電池
-    bat0, bat1 = p.BAT_Z - 1, p.BAT_Z + p.BAT_L + 1
-    for a, b in spans:
-        for w0, w1 in ((a, min(b, bat0)), (max(a, bat1), b)):
-            if w1 - w0 < 8:
-                continue
-            n = max(1, round((w1 - w0) / 24))
-            step = (w1 - w0 + 2) / n  # 每 24 mm 左右留一條 2 mm 橫桿
-            for k in range(n):
-                z = w0 + k * step
-                s = s.cut(box(-p.WINDOW_X, p.WINDOW_X, PLATE_BOT_Y - 1, PLATE_TOP_Y + 1, z, z + step - 2))
-    for x in (-p.RAIL_X[1], p.RAIL_X[0]):
-        s = s.union(box(x, x + p.RAIL_X[1] - p.RAIL_X[0], PLATE_TOP_Y, PLATE_TOP_Y + p.RAIL_H, 8.5, LENGTH - 8.5))
-    for x, z in post_positions():
-        s = s.union(cyl_y(p.STANDOFF_D / 2, PLATE_TOP_Y - 0.1, PCB_BACK_Y, x, z))
-    for x in (-15.2, 12.2):  # 電池束帶槽
-        for z in (p.BAT_Z + 4, p.BAT_Z + p.BAT_L - 14):
-            s = s.cut(box(x, x + 3, PLATE_BOT_Y - 1, PLATE_TOP_Y + 0.01, z, z + 10))
-    for x, z in post_positions():
-        s = s.cut(cyl_y(p.PILOT_M2 / 2, PLATE_BOT_Y - 1, PCB_BACK_Y + 1, x, z))
-    for x in clamp_screws_x():
-        for z in (4.0, LENGTH - 4.0):
-            s = s.cut(cyl_y(p.CLEAR_M2 / 2, PLATE_BOT_Y - 1, PLATE_TOP_Y + 1, x, z))
-    return s
+def rail(side):
+    """側軌。夾在兩塊板之間，同時決定兩板的距離。可以平放列印，不需要支撐。"""
+    x0 = p.PCB_W / 2 + p.FIT
+    r = box(x0, p.RAIL_X, -IN_Y, IN_Y, p.FIT, LENGTH - p.FIT)
+    for a, b in ((p.FIT, BOARD_Z + p.BOSS_L), (BOARD_Z + p.PCB_L - p.BOSS_L + 0.8, LENGTH - p.FIT)):
+        r = r.union(box(p.BOSS_X, p.RAIL_X, -IN_Y, IN_Y, a, b))
+    # 端部不需要整塊實心，挖掉裡面減重
+    r = r.cut(box(p.BOSS_X - 1, 18.6, -IN_Y - 1, IN_Y + 1, -1, BOARD_Z - 1.5))
+    for z in corner_z():
+        r = r.cut(cyl_y(p.PILOT_M2 / 2, -IN_Y - 1, IN_Y + 1, p.PCB_W / 2 - p.PCB_HOLE_INSET, z))
+    for z0, z1 in ((-1, 9), (LENGTH - 9, LENGTH + 1)):
+        r = r.cut(cyl(p.PILOT_M2 / 2, z0, z1, p.AXIAL_X, 0))
+    return r if side > 0 else r.mirror("YZ")
 
 
-def clamp_screws_x():
-    c = (p.CLAMP_X[0] + p.CLAMP_X[1]) / 2
-    return (-c, c)
+def tray(battery, height, z_off, zs):
+    """電池托盤。先以 +Y 方向建模。托盤與電路板的角落螺絲一起鎖。"""
+    w, length, _ = battery
+    y0, y1 = OUT_Y + height, OUT_Y + height + p.TRAY_T
+    z0 = BOARD_Z + z_off
+    t = box(-w / 2, w / 2, y0, y1, z0, z0 + length)
+    ends = [z - 2.4 for z in zs] + [z + 2.4 for z in zs]
+    for side in (-1, 1):
+        a, b = sorted((side * min(w / 2 - 1, 15.6), side * 20))
+        t = t.union(box(a, b, y0, y1, min(ends), max(ends + [min(ends) + 12])))
+        for z in zs:
+            t = t.union(cyl_y(2.3, OUT_Y, y1, side * 18, z))
+    for side in (-1, 1):
+        for z in zs:
+            t = t.cut(cyl_y(p.CLEAR_M2 / 2, OUT_Y - 1, y1 + 1, side * 18, z))
+        x = side * (w / 2 - 3)  # 束帶槽
+        t = t.cut(box(x - 1.2, x + 1.2, y0 - 1, y1 + 1, z0 + length / 2 - 5, z0 + length / 2 + 5))
+    return t
 
 
 def end_plate(tail):
     """端板。先以尾端的方向建模，頭端再鏡射到另一頭。"""
     e = cyl(p.END_OD / 2, -p.END_T, 0)
-    y0, y1 = PLATE_BOT_Y - p.CLAMP_LIP, PLATE_TOP_Y + p.CLAMP_LIP
-    for a, b in ((-p.CLAMP_X[1], -p.CLAMP_X[0]), p.CLAMP_X):
-        e = e.union(box(a, b, y0, y1, -0.1, p.CLAMP_LEN))
     for a in p.BODY_SCREW_ANGLES:
         boss = box(p.BOSS_R, 30, -p.BOSS_W / 2, p.BOSS_W / 2, -0.1, p.BOSS_LEN)
         e = e.union(boss.rotate((0, 0, 0), (0, 0, 1), a).intersect(cyl(p.END_OD / 2, -1, 20)))
-    e = e.cut(box(-21, 21, PLATE_BOT_Y - p.FIT, PLATE_TOP_Y + p.FIT, 0, 20))
-    for x in clamp_screws_x():
-        e = e.cut(cyl_y(p.PILOT_M2 / 2, y0 - 1, y1 + 1, x, 4.0))
-        e = e.cut(cyl_y(p.CLEAR_M2 / 2, PLATE_TOP_Y, y1 + 1, x, 4.0))
-    for a in p.BODY_SCREW_ANGLES:
         e = e.cut(radial(p.BODY_SCREW_PILOT / 2, a, p.BOSS_LEN / 2, 15, 30))
+    for x in (-p.AXIAL_X, p.AXIAL_X):
+        e = e.cut(cyl(p.CLEAR_M2 / 2, -5, 1, x, 0))
     if not tail:
+        e = e.cut(box(-12, 12, -10, 13, -5, 1))  # 中間開窗讓線通過
+        x, y, r = p.WIRE_NOTCH
+        e = e.cut(cyl(r, -5, 1, x, y))
+        for x, y in disc_holes():
+            e = e.cut(cyl(p.CLEAR_M2 / 2, -5, 1, x, y))
         return e.mirror("XY").translate((0, 0, LENGTH))
-    sd_x = main_xz(30.16, 0)[0]
-    e = e.union(box(sd_x - 5, sd_x + 5, p.PCB_FRONT_Y + 2.5, p.PCB_FRONT_Y + 5.0, -0.1, p.SD_STOP_Z))
+    (sx, sy), (sw, sh) = p.SD_POS, p.SD_SIZE
+    e = e.union(box(sx - sw / 2, sx + sw / 2, sy - sh / 2, sy + sh / 2, -0.1, p.SD_STOP_Z))
     (ux, uy), (uw, uh) = p.USB_POS, p.USB_SIZE
     e = e.cut(box(ux - uw / 2, ux + uw / 2, uy - uh / 2, uy + uh / 2, -5, 1))
-    for (x, y), d in ((p.ANT_POS, p.ANT_D), (p.SWITCH_POS, p.SWITCH_D)):
+    for (x, y), d in ((p.ANT_POS, p.ANT_D), (p.MAIN_SWITCH_POS, p.SWITCH_D), (p.ARM_SWITCH_POS, p.SWITCH_D)):
         e = e.cut(cyl(d / 2, -5, 1, x, y))
     return e
 
@@ -164,7 +197,10 @@ def usb_plug():
 
 def build():
     return {
-        "sled": sled(),
+        "rail_left": rail(-1),
+        "rail_right": rail(1),
+        "main_tray": tray(p.MAIN_BAT, p.MAIN_TRAY_H, p.MAIN_BAT_Z, corner_z()).mirror("XZ"),
+        "recovery_tray": tray(p.REC_BAT, p.REC_TRAY_H, p.REC_BAT_Z, corner_z()[:1]),
         "tail_plate": end_plate(tail=True),
         "nose_plate": end_plate(tail=False),
         "usb_plug": usb_plug(),
@@ -211,7 +247,7 @@ def main():
     for name, s in {**parts, **comps}.items():
         asm.add(s, name=name)
     asm.export(str(OUT / "assembly.step"))
-    print(f"total length {LENGTH + 2 * p.END_T:.1f} mm, printed mass {total:.1f} g (100% infill)")
+    print(f"total length {GPS_Z + p.DISC_T + 8.5 + p.END_T:.1f} mm, printed mass {total:.1f} g (100% infill)")
     if total > p.MASS_BUDGET:
         print(f"  錯誤：超過重量預算 {p.MASS_BUDGET} g")
         return 1
