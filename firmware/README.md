@@ -57,7 +57,7 @@ pio run -d firmware/flight -e flight -t upload      # 接上真實感測器
 5. 重新通電再做一次，這次在 15 秒內按 NO-GO，火箭要回到 `CONFIG`，而且不會起飛。
 6. 拔掉地面板天線**之前先斷電**。不可以沒接天線就發射。
 
-這只是低功率桌上測試。目前的 125 kHz 設定不可以加大功率，見 [LoRa 規定](../docs/lora-regulations.md)。
+這只是低功率桌上測試。125 kHz 不可以加大功率，程式會拒絕編譯；要加大功率得先改成 500 kHz 並確認規定，見 [LoRa 規定](../docs/lora-regulations.md)。
 
 ## 啟用 WiFi
 
