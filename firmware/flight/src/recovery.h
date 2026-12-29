@@ -3,7 +3,7 @@
 
 #include "state_machine.h"
 
-// 回收板的腳位控制。沒有 recovery_local.h 時只讀偵測輸入，不會有任何輸出。
+// 任務板上回收輸出的腳位控制。沒有 recovery_local.h 時只讀偵測輸入，不會有任何輸出。
 namespace recovery {
 
 // 必須是 setup() 的第一行：越早把腳位固定在關閉越好。

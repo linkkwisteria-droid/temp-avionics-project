@@ -32,8 +32,7 @@ BeginResult begin() {
 
   SPI.begin(pins::kLoraSck, pins::kLoraMiso, pins::kLoraMosi, pins::kLoraNss);
 
-  // DIO3 供電給模組內的 TCXO。模組規格書只寫 1.7–3.3 V；
-  // 1.8 V 取自 Meshtastic 對同一套件的設定，待實機驗證。
+  // DIO3 供電給板上的 TCXO。1.8 V 取自 Meshtastic 對同一塊板的設定，待實機驗證。
   radio.tcxoVoltage = RadioLibTCXOVoltage_t::Voltage1V8;
 
   ConfigLoRa_t config;
@@ -47,11 +46,9 @@ BeginResult begin() {
   errorCode = radio.begin(config);
   if (errorCode != RADIOLIB_ERR_NONE) return BeginResult::Failed;
 
-  // 模組規格書：收發切換由 DIO2 決定；RF_SW 腳則控制射頻開關。
-  // RF_SW 只在接收時拉高的做法參考 Meshtastic，待實機驗證。
+  // 收發切換由 SX1262 的 DIO2 自動控制，參考 Meshtastic 對同一塊板的設定，待實機驗證。
   errorCode = radio.setDio2AsRfSwitch(true);
   if (errorCode != RADIOLIB_ERR_NONE) return BeginResult::Failed;
-  radio.setRfSwitchPins(pins::kLoraRfSwitch, RADIOLIB_NC);
   radio.setDio1Action(onDio1);
   return BeginResult::Ready;
 }

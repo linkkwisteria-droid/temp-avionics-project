@@ -3,10 +3,11 @@
 | 資料夾 | 內容 |
 |---|---|
 | `flight/` | 空中端。讀感測器、判斷階段、存 microSD、送遙測。預設沒有回收輸出，見[回收介面](../docs/recovery-interface.md) |
-| `ground/` | 地面 LoRa 板。收 LoRa，從 USB 印出，也送給控制板 |
+| `ground/` | 地面 LoRa 板（Heltec V3）。收 LoRa，顯示在螢幕、從 USB 印出，也送給控制板 |
 | `control/` | 地面控制板。雲台、面板、OLED、WiFi 熱點、圖傳轉送 |
 | `camera/` | 錄影酬載。錄到 microSD，可選擇用 WiFi 傳預覽 |
 | `lib/avionics_core/` | 不依賴硬體：封包、CRC、狀態機、單位換算 |
+| `lib/status_display/` | Heltec 板上的螢幕 |
 | `lib/lora_link/` | 腳位、LoRa 設定與收發 |
 | `tests/` | 在電腦上跑的單元測試 |
 
@@ -31,7 +32,7 @@ pio run -d firmware/flight -e simulated -t upload   # 不接感測器，用模�
 pio run -d firmware/flight -e flight -t upload      # 接上真實感測器
 ```
 
-真實版開機後停在 CONFIG。在序列埠監看視窗輸入 `PAD` 才會進入待發射，輸入 `RESET` 可以重來（飛行中無效）。這兩個指令只能從 USB 輸入。
+真實版開機後停在 CONFIG。在序列埠監看視窗輸入 `PAD` 才會進入待發射，輸入 `RESET` 可以重來（飛行中無效）。`PAYLOAD ON`、`PAYLOAD OFF` 測試酬載電源，`QUALITY 數字` 設定錄影品質。這些指令都只能從 USB 輸入。
 
 ## 啟用 LoRa
 

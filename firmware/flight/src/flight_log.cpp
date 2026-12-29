@@ -12,6 +12,7 @@ namespace {
 
 const uint32_t kFlushPeriodMs = 1000;
 File file;
+SPIClass sdSpi(HSPI);  // LoRa 用另一組 SPI，互不影響
 bool ok = false;
 uint32_t lastFlushMs = 0;
 
@@ -20,11 +21,11 @@ uint32_t lastFlushMs = 0;
 bool working() { return ok; }
 
 bool begin() {
-  // LoRa 與 microSD 共用 SPI：先讓 LoRa 保持未選取，才不會兩個一起回應。
-  pinMode(pins::kLoraNss, OUTPUT);
-  digitalWrite(pins::kLoraNss, HIGH);
-  SPI.begin(pins::kLoraSck, pins::kLoraMiso, pins::kLoraMosi);
-  if (!SD.begin(pins::kSdCs, SPI, 10000000)) return false;
+  // 任務板的 SPI 裝置和 microSD 共用：先讓它保持未選取，才不會兩個一起回應。
+  digitalWrite(pins::kPayloadCs, HIGH);
+  pinMode(pins::kPayloadCs, OUTPUT);
+  sdSpi.begin(pins::kSpiSck, pins::kSpiMiso, pins::kSpiMosi, pins::kSdCs);
+  if (!SD.begin(pins::kSdCs, sdSpi, 10000000)) return false;
 
   // 找第一個沒用過的編號，絕不覆蓋以前的飛行資料。
   char name[20];

@@ -15,7 +15,7 @@ namespace recovery {
 
 namespace {
 
-// 開關閉合時把腳位接到 GND。內建上拉讓沒插回收板時固定讀到「斷開」。
+// 開關閉合時把腳位接到 GND。內建上拉讓沒插任務板時固定讀到「斷開」。
 void beginDetect() { pinMode(pins::kRecoveryIo1, INPUT_PULLUP); }
 
 }  // namespace
