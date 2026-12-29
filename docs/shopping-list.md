@@ -11,8 +11,8 @@
 | [GPS BN-220](https://shopee.tw/search?keyword=BN-220%20GPS) | 22 × 20 × 6 mm，u-blox M8，含天線與四芯線 | 1 | 待查 |
 | [BMP280 氣壓計](https://shopee.tw/product/405745673/12763534688) | GY-BMP280-3.3 | 2（1 備用） | 15 |
 | [迷你 microSD 模組](https://shopee.tw/product/40164091/46919132726) | 3.3 V、不焊排針 | 2（1 備用） | 6 |
-| [雙面洞洞板](https://shopee.tw/product/405745673/11211450268) | **4 × 6 cm**，雙面噴錫 | 5（2 備用） | 看賣場 |
-| [雙面洞洞板](https://shopee.tw/search?keyword=%E9%9B%99%E9%9D%A2%E6%B4%9E%E6%B4%9E%E6%9D%BF%205x7) | **5 × 7 cm**，裁成對邊 44 mm 的八角板 | 3（1 備用） | 待查 |
+| [雙面洞洞板](https://shopee.tw/product/405745673/11211450268) | **4 × 6 cm**，雙面噴錫，只有錄影酬載板要用 | 2（1 備用） | 看賣場 |
+| [雙面洞洞板](https://shopee.tw/search?keyword=%E9%9B%99%E9%9D%A2%E6%B4%9E%E6%B4%9E%E6%9D%BF%205x7) | **5 × 7 cm、18 × 24 孔**，裁成主板、任務板與兩片八角板 | 6（2 備用） | 待查 |
 
 BMP280 與 4 × 6 cm 洞洞板是同一家店，店名註明低於 80 元不出貨，可以一起買。
 
@@ -37,13 +37,12 @@ DigiKey 與 Adafruit 的價格與庫存來自搜尋結果，沒有在店家頁�
 | [100 nF 陶瓷電容](https://shopee.tw/search?keyword=100nF%20%E9%99%B6%E7%93%B7%E9%9B%BB%E5%AE%B9%20104) | 2 | C1、C3 |
 | [10 uF 直插積層陶瓷電容](https://shopee.tw/search?keyword=10uF%20%E7%9B%B4%E6%8F%92%20%E7%A9%8D%E5%B1%A4%E9%99%B6%E7%93%B7%E9%9B%BB%E5%AE%B9) | 2 | C2 |
 | [3 mm LED](https://shopee.tw/search?keyword=3mm%20LED) | 1 包 | D1，另外拿來代替 e-match 做測試 |
-| [3.7 V 500 mAh 鋰電池](https://shopee.tw/search?keyword=3.7V%20500mAh%20%E9%8B%B0%E9%9B%BB%E6%B1%A0%20%E4%BF%9D%E8%AD%B7%E6%9D%BF) | 1 | 要有保護板，不超過 30 × 36 × 6 mm。**有錄影時可能不夠用**，見[設計決策](design-decisions.md) |
+| [3.7 V 鋰電池，500–1000 mAh](https://shopee.tw/search?keyword=3.7V%20500mAh%20%E9%8B%B0%E9%9B%BB%E6%B1%A0%20%E4%BF%9D%E8%AD%B7%E6%9D%BF) | 1 | 要有保護板，不超過 30 × 36 × 10 mm。**有錄影時建議約 1000 mAh**，容量待決，見[設計決策](design-decisions.md) |
 | [小型搖頭開關](https://shopee.tw/search?keyword=%E5%B0%8F%E5%9E%8B%20%E6%90%96%E9%A0%AD%E9%96%8B%E9%97%9C) | 2 | SW1 主電源、SW2 保險開關。保險開關的最終型號要經安全審查 |
 | [microSD 卡，32 GB 以下](https://shopee.tw/search?keyword=microSD%2032GB%20%E9%AB%98%E8%80%90%E7%94%A8) | 1 | 存飛行紀錄 |
 | [AWG30 絕緣細線](https://shopee.tw/search?keyword=AWG30%20OK%E7%B7%9A) | 1 捲 | 洞洞板接線 |
 | [2.54 mm 排針與排母](https://shopee.tw/search?keyword=2.54mm%20%E6%8E%92%E9%87%9D%20%E6%8E%92%E6%AF%8D) | 1 包 | 任務板接頭：排母 1×8 兩個、1×4 一個；另外用來架高模組 |
-| [IPEX 1 代轉 SMA 母座延長線，10 cm](https://shopee.tw/search?keyword=IPEX%20SMA%20%E5%BB%B6%E9%95%B7%E7%B7%9A%2010cm) | 1 | 接 LoRa 模組到尾端板。接頭世代要和模組相符（**待驗證**） |
-| [M2 螺絲與銅柱](https://shopee.tw/search?keyword=M2%20%E8%9E%BA%E7%B5%B2%20%E9%8A%85%E6%9F%B1) | 1 包 | 要有 6 mm 與 15 mm 銅柱各 4 支 |
+| [M2 螺絲與銅柱](https://shopee.tw/search?keyword=M2%20%E8%9E%BA%E7%B5%B2%20%E9%8A%85%E6%9F%B1) | 1 包 | 要有 5 mm、11 mm、14 mm 銅柱各 4 支；沒有剛好的長度就用短一點的加墊片 |
 
 為什麼用 Heltec 而不是購物車裡的其他主控，見[介面定義 1.4](interfaces.md)。
 
@@ -79,8 +78,8 @@ DigiKey 與 Adafruit 的價格與庫存來自搜尋結果，沒有在店家頁�
 |---|---|---|---|
 | [XIAO ESP32S3 **Sense**](https://shopee.tw/search?keyword=%E7%91%AA%E5%8F%AF%E5%B8%8C%E7%B6%AD%20XIAO%20ESP32S3%20Sense)（瑪可希維） | 1 | 462 | 含相機與 microSD 座 |
 | microSD 卡，32 GB 以下 | 1 | 看賣場 | 選高耐用型 |
-| JST XH 4P 母座與線 | 1 組 | 待查 | 接任務板。**不用另外買電池** |
-| 4 × 6 cm 洞洞板 | 1 | 看賣場 | |
+| JST XH 4P 公座與線：直立 1、**臥式 1** | 1 組 | 待查 | 直立在酬載板，臥式在任務板。**不用另外買電池** |
+| 4 × 6 cm 洞洞板 | – | – | 已算在第 1 節 |
 
 標「待查」的是還沒看到價格，不是缺貨。蝦皮在查價途中要求人工驗證，所以沒有查完。
 
@@ -95,19 +94,33 @@ DigiKey 與 Adafruit 的價格與庫存來自搜尋結果，沒有在店家頁�
 | [TP4056 充電保護模組](https://shopee.tw/search?keyword=TP4056%20%E5%85%85%E9%9B%BB%20%E4%BF%9D%E8%AD%B7%20%E6%A8%A1%E7%B5%84) | 1 | 待查 | 要有 B+、B−、OUT+、OUT− 四個焊點，約 28 × 17 mm |
 | [10k 貼片電阻，0603](https://shopee.tw/search?keyword=0603%20%E8%B2%BC%E7%89%87%E9%9B%BB%E9%98%BB%2010K) | 幾顆 | 待查 | 換掉 TP4056 的電流設定電阻。尺寸看實物 |
 | [3.7 V 小鋰電池，120 mAh 以上](https://shopee.tw/search?keyword=3.7V%20150mAh%20%E9%8B%B0%E9%9B%BB%E6%B1%A0%20%E4%BF%9D%E8%AD%B7%E6%9D%BF) | 1 | 待查 | 最大 20 × 24 × 6 mm，要有保護板。放電能力要夠伺服馬達使用 |
-| [JST XH 2.5 mm 3P 公座與母頭線](https://shopee.tw/search?keyword=JST%20XH2.54%203P%20%E5%85%AC%E5%BA%A7%20%E7%AB%AF%E5%AD%90%E7%B7%9A) | 2 組 | 待查 | 回收輸出。賣場常寫成 XH2.54 |
+| [JST XH 2.5 mm 3P 公座與母頭線](https://shopee.tw/search?keyword=JST%20XH2.54%203P%20%E5%85%AC%E5%BA%A7%20%E7%AB%AF%E5%AD%90%E7%B7%9A) | 2 組 | 待查 | 回收輸出，任務板用**臥式（彎腳）**公座。賣場常寫成 XH2.54 |
 | [5 V 升壓 U3V16F5](https://www.pololu.com/product/4941) | 1 | 待查 | 伺服馬達要 5 V 時才買 |
 | 1N5819；220 Ω、1k、10k、100k 電阻；100 nF；220 µF 10 V 電容（直徑 6.3 mm）；2N3904；紅色 LED | 2；1、3、5、1；1；2；1；1 | – | 含主板 D2、D4 與酬載板 C2 |
 | [磁力計模組，五腳](https://shopee.tw/search?keyword=QMC5883L%20%E7%A3%81%E5%8A%9B%E8%A8%88%20%E6%A8%A1%E7%B5%84) | 選配 | 待查 | 最大 13.5 × 11 mm。還沒有程式，可以先不買 |
 
 不要買 e-match。
 
-## 8. 先不要買
+## 8. 密封航電艙
+
+| 零件 | 數量 | 說明 |
+|---|---|---|
+| PETG 線材 | 約 200 g | 含試片與介面件 |
+| O 形環 JIS B 2401 **G35**（內徑 34.4、線徑 3.1 mm） | 4 | 兩條裝上，兩條備用 |
+| M3 熱壓銅螺母，外徑約 4.2 mm、長 5 mm | 12 | 買到後量外徑，改孔徑再印 |
+| M3 × 8 沉頭螺絲，不鏽鋼 | 12 | 艙蓋 3 顆、介面件每個 4 顆 |
+| M2 自攻螺絲、小束帶 | 各 1 包 | 內部骨架 |
+| 背膠 ePTFE 防水透氣膜，直徑 9 mm 以內 | 3 | 耐水壓要高於 60 kPa。**型號待查** |
+| 環氧樹脂、矽脂 | 各 1 | 灌線孔、塗艙體；潤滑 O 形環 |
+
+價格都還沒查。**先買做試片要用的**：線材、O 形環、銅螺母、螺絲、環氧樹脂與矽脂。
+
+## 9. 先不要買
 
 - **LoRa 天線**：頻段要等 Q08。套件附的天線只適合測試。
-- **列印線材與 M3 螺絲**：等結構組確認航電架。
+- **空中的 LoRa 軟板天線、防水接頭與防水開關**：型號待決。密封艙不用 SMA 延長線。
 
-## 9. 不要買錯
+## 10. 不要買錯
 
 - **LSM6DSO 不是 LSM6DSO32**，少了「32」的最大只有 ±16 g。
 - MPU6500、QMI8658、GY-87、BMX055、BNO055 也只有 ±16 g，只能練習，不能上箭。
@@ -117,5 +130,5 @@ DigiKey 與 Adafruit 的價格與庫存來自搜尋結果，沒有在店家頁�
 ## 到貨後
 
 1. 先對照板上印字與[腳位表](../hardware/p1b-perfboard/README.md)，**特別是 BMP280**，順序不同就不要焊。
-2. 量尺寸，更新 [params.py](../mechanical/p1b-enclosure/params.py)。
+2. 量尺寸，更新 [params.py](../mechanical/avionics-capsule/params.py)。
 3. 秤重，填入 [weight-budget.csv](weight-budget.csv)。

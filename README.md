@@ -85,7 +85,7 @@ stateDiagram-v2
 
 ## 設計想法
 
-目標依重要性排列：**可靠耐用**（包括掉進海裡）→ 便宜好做 → 模組化 → 效能。目前的版本還不防水，差距與改法見[設計決策第 0 節](docs/design-decisions.md)。
+目標依重要性排列：**可靠耐用**（包括掉進海裡）→ 便宜好做 → 模組化 → 效能。防水航電艙只有草稿，還沒印過，差距與改法見[設計決策第 0 節](docs/design-decisions.md)。
 
 狀態的意思：**已定**是目前採用，**暫定**要等測試確認。完整清單見[設計決策](docs/design-decisions.md)。
 
@@ -100,7 +100,7 @@ stateDiagram-v2
 | 保險開關實體切斷點火電路 | 不能只靠軟體保證安全 | 已定 |
 | 主電源與點火電源分開 | 避免點火時電壓下降，讓主控重開機 | 暫定 |
 
-第一支火箭的箭身內徑是 50 mm，電路板直徑 40 mm，整套目標 120 g。加上防水密封艙後估計約 227 g，**已超過目標**，要不要放寬待決。每次改版都要秤重。
+第一支火箭的箭身內徑是 50 mm，電路板寬 33 mm，整套目標 120 g。加上防水密封艙後估計約 227 g，**已超過目標**，要不要放寬待決。每次改版都要秤重。
 
 ### 安全原則
 
@@ -128,7 +128,7 @@ stateDiagram-v2
 | LoRa 法規 | 已對照 NCC 現行規範，寫成草稿 | 由另一人核對，並詢問 NCC |
 | 任務板 | [草案](docs/recovery-interface.md)：固定介面，換任務只換這塊；通用板有偵測、NMOS、伺服馬達、酬載電源與 UART；回收輸出預設關閉 | 決定腳位與通道數，通過安全審查，用 LED 實測 |
 | 手提箱與支架 | [手提箱排列與面板](mechanical/ground-case/README.md)、[兩個支架](mechanical/brackets/README.md)草稿 | 買齊零件、量尺寸再加工 |
-| 外殼 | [密封航電艙](mechanical/avionics-capsule/README.md)草稿：核心艙不變，兩端介面件可換 | 先印密封試片泡水；電路板改成窄版 |
+| 外殼 | [密封航電艙](mechanical/avionics-capsule/README.md)草稿：核心艙不變，兩端介面件可換；電路板已改窄 | 先印密封試片泡水；**待發射改成不用 USB 操作** |
 | 追箭雲台、錄影、圖傳 | 程式與電路草稿，圖傳預設關閉 | 依階段做實機測試 |
 
 ### 測試狀況
@@ -136,8 +136,8 @@ stateDiagram-v2
 | 已用軟體測試 | 還需要人用硬體測試 |
 |---|---|
 | 四份韌體編譯，有與沒有 WiFi 設定都編過 | 燒錄與 USB 輸出 |
-| C++ 單元測試 52 項 | 麵包板接線、感測器 I2C 位址 |
-| 模擬測試 5 項、地面站測試 36 項 | LoRa 收發與距離 |
+| C++ 單元測試 63 項 | 麵包板接線、感測器 I2C 位址 |
+| 模擬測試 5 項、地面站測試 37 項 | LoRa 收發與距離 |
 | 接線圖規則檢查（ERC）0 錯誤，洞洞板接線檢查（DRC）0 違規 | 續航、搖晃、斷電重啟 |
 | 外殼與手提箱干涉檢查 | 試印、配合度、防水與強度 |
 | 追箭角度、圖傳拆包與拼回 | 雲台、錄影與圖傳 |
@@ -172,7 +172,7 @@ P1 是核心。P1 沒通過之前，其他階段最多投入三成人力。
 | 編號 | 問題 | 會影響什麼 | 誰能回答 |
 |---|---|---|---|
 | Q01、Q02 | 發動機推力曲線、火箭重量、最大加速度 | 狀態機門檻值、±32 g 夠不夠 | 推進組、結構組 |
-| Q03 | 可用腳位 8 支，含開傘的需求約 13 支 | 主板設計無法開始 | 電路、韌體組 |
+| Q03 | XIAO 腳位不夠。改用 Heltec 後夠用，等團隊同意 | 正式主板無法開始 | 電路、韌體組 |
 | Q04、Q06 | 開傘線的走法、航電艙可用長度 | 外殼與天線位置 | 電路、機構、結構組 |
 | Q05 | 120 g 是否含電池 | 重量目標 | 計畫負責人 |
 | Q07 | 開傘用一個或兩個通道 | 腳位與電路 | 安全審查人 |
@@ -216,13 +216,14 @@ python -m ground_station --replay ../simulation/data/nominal_replay.txt --speed 
 | [ground-software/](ground-software/README.md) | 電腦端程式（Python） |
 | [simulation/](simulation/README.md) | 模擬飛行資料 |
 | [hardware/](hardware/README.md)、[mechanical/](mechanical/README.md) | 電路、外殼、手提箱與支架 |
-| [tracker/](tracker/README.md)、[camera/](camera/README.md)、[video-link/](video-link/README.md) | 追箭、錄影、圖傳的範圍與狀態 |
 
 ### 重要文件
 
 - [設計書](docs/design/README.md)：整套系統怎麼分工、為什麼
 - [組裝與接線教學](docs/assembly.md)、[使用說明書](docs/user-manual.md)、[硬體測試表](docs/hardware-tests.md)
+- [採購清單](docs/shopping-list.md)、[任務板與回收介面](docs/recovery-interface.md)
 - [年度計畫](docs/annual-plan.md)：做什麼、何時做、怎樣算通過
+- [之後的階段](docs/later-phases.md)：追箭、錄影、圖傳的範圍與限制
 - [設計決策](docs/design-decisions.md)：決定了什麼、還有什麼沒決定
 - [介面定義](docs/interfaces.md)：腳位、封包、狀態機
 - [LoRa 法規查證](docs/lora-regulations.md)：Q08 查到哪裡、還缺什麼

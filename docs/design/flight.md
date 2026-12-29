@@ -47,6 +47,7 @@ flowchart LR
 
 ## 還沒做的事
 
+- 不用 USB 就能進入待發射。密封艙蓋上後接不到 USB，見[設計決策](../design-decisions.md)第 0 節。
 - 重開機後恢復飛行狀態。
 - 用 IMU 輔助判斷最高點（D04）。
 - 飛行前把 GPS 設成 Airborne 模式的實機驗證。

@@ -69,7 +69,7 @@
 ## 絕對不要 commit
 
 - WiFi 密碼、金鑰、token
-- `radio_local.h`、`wifi_secrets.h`（已被 `.gitignore` 排除）
+- `radio_local.h`、`wifi_secrets.h`、`ground_wifi.h`、`camera_wifi.h`、`recovery_local.h`（已被 `.gitignore` 排除）
 - 其他人的個人資料
 
 **不小心上傳了密碼**：馬上告訴學長姐並更換密碼。之後再刪檔案也沒有用，歷史紀錄裡還看得到。

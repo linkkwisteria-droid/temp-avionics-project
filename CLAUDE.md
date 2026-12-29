@@ -36,4 +36,5 @@ python simulation/flight_sim.py            # 重新產生模擬資料
 cd simulation && python -m pytest
 cd ground-software && python -m pytest
 cd ground-software && python -m flight_analysis FLT0001.CSV   # 飛行後分析
+python mechanical/avionics-capsule/capsule.py   # 重新產生密封艙並檢查（需要 CadQuery）
 ```
