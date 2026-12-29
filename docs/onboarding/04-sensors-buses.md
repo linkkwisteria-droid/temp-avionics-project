@@ -15,7 +15,7 @@
 
 三種都需要**共同接地**。這是最常忘記的一條線。
 
-腳位為什麼重要：XIAO 裝上 LoRa 後只剩 8 支腳位可自由使用，見 [interfaces.md](../interfaces.md) 第 1 節。
+腳位為什麼重要：一塊主控的腳位有限，LoRa、螢幕、GPS 都會占用，見 [interfaces.md](../interfaces.md) 第 1 節。
 
 ## 練習
 

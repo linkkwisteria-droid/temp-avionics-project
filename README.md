@@ -35,7 +35,7 @@
 ```mermaid
 flowchart LR
   subgraph AIR["空中次系統（在火箭上）"]
-    S["感測器<br>IMU、氣壓計、GPS"] --> M["主控板<br>XIAO ESP32S3 Plus"]
+    S["感測器<br>IMU、氣壓計、GPS"] --> M["主控板<br>Heltec WiFi LoRa 32 V3"]
     M --> F["機上 microSD<br>完整資料"]
     M --> L["LED 與蜂鳴器<br>顯示狀態"]
     M --> T["LoRa 發射"]
@@ -44,7 +44,7 @@ flowchart LR
     R["LoRa 接收"] --> K["控制板<br>面板、雲台、WiFi 熱點"]
     K <--> P["電腦<br>顯示、存檔、追箭計算"]
   end
-  C["錄影酬載<br>獨立電源"] -. "預覽，預設關閉" .-> K
+  C["錄影酬載<br>由任務板供電"] -. "預覽，預設關閉" .-> K
   T -. "只傳摘要" .-> R
 ```
 
@@ -85,11 +85,13 @@ stateDiagram-v2
 
 ## 設計想法
 
+目標依重要性排列：**可靠耐用**（包括掉進海裡）→ 便宜好做 → 模組化 → 效能。目前的版本還不防水，差距與改法見[設計決策第 0 節](docs/design-decisions.md)。
+
 狀態的意思：**已定**是目前採用，**暫定**要等測試確認。完整清單見[設計決策](docs/design-decisions.md)。
 
 | 想法 | 原因 | 狀態 |
 |---|---|---|
-| 主控用 XIAO ESP32S3 + Wio-SX1262 套件 | 體積小，WiFi 與 LoRa 都有 | 暫定；空中建議用腳位較多的 Plus 版 |
+| 主控用 XIAO ESP32S3 + Wio-SX1262 套件 | 體積小，WiFi 與 LoRa 都有 | 暫定；**建議改用 Heltec WiFi LoRa 32 V3**，腳位較多，自帶螢幕與充電 |
 | IMU 選 ±32 g，目前選 LSM6DSO32 | 常見練習模組只有 ±16 g，可能不夠 | 暫定 |
 | 氣壓計選 BMP390，GPS 選 u-blox M10 系列（P1b 先用 BMP280 與 BN-220） | 體積小，資料齊全 | 暫定 |
 | 最高點以氣壓計為主、IMU 輔助 | 上升時 GPS 可能失去訊號 | 已定 |
@@ -98,7 +100,7 @@ stateDiagram-v2
 | 保險開關實體切斷點火電路 | 不能只靠軟體保證安全 | 已定 |
 | 主電源與點火電源分開 | 避免點火時電壓下降，讓主控重開機 | 暫定 |
 
-第一支火箭的箭身內徑是 50 mm，電路板直徑 40 mm，整套目標 120 g。P1b 新版估計 111 g，**餘裕很小**，所以每次改版都要秤重。
+第一支火箭的箭身內徑是 50 mm，電路板直徑 40 mm，整套目標 120 g。P1b 新版估計 119 g（不含錄影與防水端蓋），**餘裕很小**，所以每次改版都要秤重。
 
 ### 安全原則
 
@@ -122,9 +124,9 @@ stateDiagram-v2
 | 地面韌體 | 能編譯：LoRa 接收、控制板 | 實機收發，要等 Q08 |
 | 電腦端程式 | 網頁介面、警示、圖表、追箭、[飛行後分析](ground-software/README.md) | 接上實際控制板 |
 | 飛行模擬 | 使用 UNO12 推力曲線，最高約 48 m，和 OpenRocket 接近 | 由推進組與結構組確認參數 |
-| 電路 | P1a 麵包板接線圖、[P1b 七塊洞洞板](hardware/p1b-perfboard/README.md)原理圖與雙面接線（草稿） | 依[採購清單](docs/shopping-list.md)買零件、核對腳位、接實物 |
+| 電路 | P1a 麵包板接線圖、[P1b 六塊洞洞板](hardware/p1b-perfboard/README.md)原理圖與雙面接線（草稿） | 依[採購清單](docs/shopping-list.md)買零件、核對腳位、接實物 |
 | LoRa 法規 | 已對照 NCC 現行規範，寫成草稿 | 由另一人核對，並詢問 NCC |
-| 回收介面 | [草案](docs/recovery-interface.md)：主板拉出 4 支腳位與獨立電源，可換回收板；通用板有偵測、NMOS、伺服馬達；韌體預設關閉 | 決定腳位與通道數，通過安全審查，用 LED 實測 |
+| 任務板 | [草案](docs/recovery-interface.md)：固定介面，換任務只換這塊；通用板有偵測、NMOS、伺服馬達、酬載電源與 UART；回收輸出預設關閉 | 決定腳位與通道數，通過安全審查，用 LED 實測 |
 | 手提箱與支架 | [手提箱排列與面板](mechanical/ground-case/README.md)、[兩個支架](mechanical/brackets/README.md)草稿 | 買齊零件、量尺寸再加工 |
 | 外殼 | [P1b 航電架](mechanical/p1b-enclosure/README.md)草稿（用箭身當外筒），可調尺寸 | 量實物、確認航電艙長度、試印 |
 | 追箭雲台、錄影、圖傳 | 程式與電路草稿，圖傳預設關閉 | 依階段做實機測試 |

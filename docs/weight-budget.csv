@@ -1,9 +1,9 @@
 part,estimated_g,measured_g,measured_date,measured_by,notes
-XIAO、LoRa、天線,12,,,,
+Heltec V3、LoRa 天線,20,,,,Heltec 重量是估計，待秤
 GPS、感測器,9,,,,BN-220 約 5.3 g（賣家資料），其餘估計
-四片板、排針、線,28,,,,
+四片板、排針、線,29,,,,
 主電池（500 mAh）,11,,,,
 點火電路與小電池、開關,16,,,,
-外殼與蓋子,23,,,,P1b 航電架以實心 PETG 計算約 23 g（未秤重，不含螺絲），見 mechanical/p1b-enclosure
+外殼與蓋子,22,,,,P1b 航電架以實心 PETG 計算約 22 g（未秤重，不含螺絲），見 mechanical/p1b-enclosure
 螺絲、銅柱,12,,,,
-合計,111,,,,目標 120 g；是否含電池待 Q05，目前假設包含
+合計,119,,,,目標 120 g；是否含電池待 Q05，目前假設包含
