@@ -39,7 +39,32 @@ flowchart LR
 | [介面定義與設計說明](docs/interfaces.md) | 腳位、封包、狀態機、為什麼這樣設計 |
 | [怎麼貢獻](CONTRIBUTING.md) | 分支、PR 與審查規則 |
 
-程式說明在各資料夾：[韌體](firmware/README.md)、[地面站程式](ground-software/README.md)、[飛行模擬](simulation/README.md)。零件表是 [bom.csv](docs/bom.csv)，重量表是 [weight-budget.csv](docs/weight-budget.csv)。
+零件表是 [bom.csv](docs/bom.csv)，重量表是 [weight-budget.csv](docs/weight-budget.csv)。
+
+## 資料夾結構
+
+```
+temp-avionics-project/
+├── firmware/              四塊板子的韌體、共用程式庫與單元測試
+├── ground-software/       電腦端：地面站介面、追箭計算、飛行後分析
+├── simulation/            產生模擬飛行，沒有硬體也能測試
+├── hardware/              電路圖與洞洞板接線（KiCad）
+│   ├── p1a-breadboard/    麵包板接線圖
+│   └── p1b-perfboard/     六塊洞洞板：主板、感測、GPS、任務、控制、錄影
+│       ├── 3dmodels/      零件的 3D 模型，只表示外形
+│       ├── ncku_isp.pretty/  零件的腳位圖（footprint）
+│       └── exports/       輸出的 PDF、CSV 與 3D 圖，不用裝 KiCad 就能看
+├── mechanical/            外殼與支架，用 Python（CadQuery）產生
+│   ├── avionics-capsule/  密封航電艙
+│   ├── ground-case/       地面站手提箱與面板
+│   └── brackets/          雲台天線座、相機支架
+├── docs/                  手冊、設計文件、零件表與圖片
+└── .github/               自動測試（CI）、issue 與 PR 範本
+```
+
+- 程式的細節在各資料夾的 README：[韌體](firmware/README.md)、[地面站程式](ground-software/README.md)、[飛行模擬](simulation/README.md)。
+- `hardware/` 的看圖與焊接方法在[製造手冊第 2 節](docs/build-manual.md#2-電路板)，`mechanical/` 的列印與修改方法在[第 5 節](docs/build-manual.md#5-外殼與支架)。
+- **`exports/` 裡都是產生出來的檔案，不要直接改。** 要改 KiCad 檔或 `.py`，再重新輸出。`mechanical/` 的 `.step`、`.stl` 可以直接開啟或列印。
 
 ## 目前進度（2026-12-29）
 
