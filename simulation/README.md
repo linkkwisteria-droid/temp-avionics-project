@@ -2,6 +2,20 @@
 
 產生含雜訊的模擬飛行，讓狀態機與地面站不必等首飛就能測試。
 
+## 結構
+
+```
+simulation/
+├── flight_sim.py          模擬程式，執行後更新 data/
+├── data/                  產生的模擬資料，不要手動修改
+├── motors/                發動機推力曲線
+├── openrocket/            和 OpenRocket 比對用的程式與結果
+├── tests/                 自動測試
+└── pytest.ini             測試設定
+```
+
+## 產生資料
+
 ```
 python simulation/flight_sim.py
 ```

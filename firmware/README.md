@@ -1,15 +1,55 @@
 # 韌體
 
-| 資料夾 | 內容 |
+火箭、地面與錄影酬載上所有板子的程式，用 PlatformIO 編譯。
+
+## 結構
+
+```
+firmware/
+├── flight/                空中主板
+├── ground/                地面 LoRa 板
+├── control/               地面控制板
+├── camera/                錄影酬載
+├── lib/                   多塊板子共用的程式庫
+│   ├── avionics_core/     不碰硬體的計算與判斷
+│   ├── lora_link/         腳位、LoRa 設定與收發
+│   └── status_display/    Heltec 板上的螢幕
+└── tests/                 在電腦上跑的單元測試
+```
+
+前四個資料夾各是一塊板子，可以單獨編譯。裡面的 `src/` 是程式，`platformio.ini` 是編譯設定，`include/`（`ground/` 沒有）放設定範例檔。
+
+| 板子 | 工作 |
 |---|---|
-| `flight/` | 空中端。讀感測器、判斷階段、存 microSD、送遙測。預設沒有回收輸出，見[回收介面](../docs/build-manual.md#4-任務板) |
-| `ground/` | 地面 LoRa 板（Heltec V3）。收 LoRa，顯示在螢幕、從 USB 印出，也送給控制板。四顆按鈕送 GO / NO-GO 與設定 |
-| `control/` | 地面控制板。雲台、面板、OLED、WiFi 熱點、圖傳轉送 |
-| `camera/` | 錄影酬載。錄到 microSD，可選擇用 WiFi 傳預覽 |
-| `lib/avionics_core/` | 不依賴硬體：封包、CRC、狀態機、單位換算 |
-| `lib/status_display/` | Heltec 板上的螢幕 |
-| `lib/lora_link/` | 腳位、LoRa 設定與收發 |
-| `tests/` | 在電腦上跑的單元測試 |
+| `flight/` | 讀感測器、判斷階段、存 microSD、送遙測、WiFi 下載。預設沒有回收輸出，見[任務板](../docs/build-manual.md#4-任務板) |
+| `ground/` | 收 LoRa，顯示在螢幕、從 USB 印出，也送給控制板。四顆按鈕送 GO / NO-GO 與設定 |
+| `control/` | 雲台、面板、OLED、WiFi 熱點、圖傳轉送 |
+| `camera/` | 錄到 microSD，可選擇用 WiFi 傳預覽 |
+
+### `flight/src/`
+
+| 檔案 | 工作 |
+|---|---|
+| `main.cpp` | 主迴圈，從這裡開始看 |
+| `sensors.h`、`real_sensors.cpp`、`simulated_sensors.cpp` | 感測器的共同介面，以及真實與模擬兩種版本 |
+| `flight_log.*` | 寫入 microSD |
+| `recovery.*` | 任務板的回收腳位。**點火相關，修改要經過安全審查** |
+| `wifi_files.*`、`wifi_page.h` | 用 WiFi 下載與刪除紀錄 |
+
+### `lib/avionics_core/src/`
+
+| 檔案 | 工作 |
+|---|---|
+| `state_machine`、`flight_state`、`flight_config` | 飛行階段的判斷、編號與門檻 |
+| `altitude_filter`、`units` | 高度與速度的計算、單位換算 |
+| `telemetry_packet`、`telemetry_text`、`crc16` | 遙測封包、文字格式與檢查碼 |
+| `command_link`、`siphash`、`ground_menu` | 無線指令、驗證碼與三顆按鈕的選單 |
+| `recovery_output` | 開傘輸出的判斷。**點火相關，修改要經過安全審查** |
+| `payload_link`、`payload_power`、`video_link` | 和酬載通訊、酬載電源、影像分塊 |
+| `gimbal`、`gimbal_mode`、`debounce` | 追箭雲台與按鈕去彈跳 |
+| `ubx`、`flight_log_name`、`simulated_flight` | GPS 設定、紀錄檔名檢查、模擬資料 |
+
+**新程式放哪裡**：不碰硬體的放 `avionics_core`，並在 `tests/test/` 加測試；要碰腳位的放各板子的 `src/`。
 
 ## 安裝
 
